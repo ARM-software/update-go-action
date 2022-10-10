@@ -1,0 +1,32 @@
+# action.yaml
+name: 'Solar Build and Run action'
+description: 'Build a project and run it on Virtual Hardware'
+inputs:
+  dockerfile:
+    description: 'dockerfile to fetch go version from'
+    required: true
+  branch:
+    description: 'branch to run on'
+    required: true
+    default: ${{ github.ref_name }}
+  message:
+    description: 'commit message'
+    required: true
+runs:
+  using: "composite"
+  steps:
+    - name: Set short and long versions
+      run: |
+        GO_FULL_VERSION=`grep -o 'golang:[0-9.]*' ${{ inputs.dockerfile }} | cut -d ":" -f2`
+        GO_SHORT_VERSION=`echo ${GO_FULL_VERSION} | sed 's/\.[^.]*$//'`
+        echo "GO_FULL_VERSION=$GO_FULL_VERSION" >> $GITHUB_ENV
+        echo "GO_SHORT_VERSION=$GO_SHORT_VERSION" >> $GITHUB_ENV
+      shell: bash
+    - name: Run replacements
+      run: |
+        sed -i -e 's/^go [0-9.]*$/go ${{ env.GO_SHORT_VERSION }}/g' $(find . -name 'go.mod')
+      shell: bash
+    - name: Commit changes
+      run: |
+        bash commit_changes.sh ${{ inputs.branch }} $(git diff --name-only | tr '\n' ' ') ${{ inputs.message }}
+      shell: bash
