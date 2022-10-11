@@ -1,2 +1,24 @@
 # update-go-action
-Action for updating go version within a repository
+
+Action for updating go version within the `REAMDE`, `CI`, and `go.mod` files a repository.
+
+The rules for how the go versions should be replaced can be found in the `rules.json` file, this is also where you will add new rules.
+
+To use the tool:
+
+ ```yaml
+    uses: Arm-Debug/update-go-action@TAG
+      with:
+        # This is the dockerfile where the go version shall be extracted
+        dockerfile: Dockerfile
+        # This is the branch to run the action against. It defaults to the current branch
+        branch: ${{ github.ref_name }}
+        # This is the message for the commit, it will be in the form of `:sparkles: Automatic changes -> MESSAGE`
+        message: '"update go version in files"'
+        # A path to a rules file. If left blank then the rules.json file in the action directory will be used
+        rules: ''
+        # The directory to run the action from
+        base-dir: .
+```
+
+Note: Make sure to use the most recent tag for the `uses: Arm-Debug/update-go-action@TAG` part of the action.

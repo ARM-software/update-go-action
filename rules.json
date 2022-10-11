@@ -1,0 +1,27 @@
+[
+    {
+        "file_pattern": "go.mod",
+        "directory": ".",
+        "find_recursive": true,
+        "find": "^go [0-9.]*$",
+        "replace": "go GO_SHORT_VERSION"
+    },
+    {
+        "file_pattern": "ci.yml",
+        "directory": ".github/workflows/",
+        "find": "go_version: \\\"[0-9.]*\\\"$",
+        "replace": "go_version: \\\"GO_FULL_VERSION\\\""
+    },
+    {
+        "file_pattern": "README.md",
+        "directory": ".",
+        "find": "go-v[0-9.]*",
+        "replace": "go-vGO_FULL_VERSION"
+    },
+    {
+        "file_pattern": "config.yml",
+        "directory": ".circleci",
+        "find": "golang:[0-9.]*$",
+        "replace": "golang:GO_FULL_VERSION"
+    }
+]

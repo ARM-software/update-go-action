@@ -1,16 +1,117 @@
 on:
   push:
     branches:
-      - main
+      - "*"
 
 jobs:
   custom_test:
     runs-on: ubuntu-latest
-    name: Test
+    name: Test update-go action
     steps:
       - uses: actions/checkout@v3
-      - name: Test
+      - name: Test gomod
         uses: ./
         with:
-          dockerfile: test.txt
-          message: tesdsf
+          dockerfile: ../Dockerfile
+          base-dir: testing/test_gomod
+          no-commit: true
+      - name: Check changes gomod
+        run: |
+          echo "Test: gomod"
+          expected="-go 1.16
+          +go 1.18"
+          actual=$(git diff -U0 testing | grep '^[+-]' | grep -Ev '^(--- a/|\+\+\+ b/)')
+          if ! [[ "$actual" == "$expected" ]] ; then
+            echo [FAILED]
+            echo "> expected: $expected"
+            echo "> actual:   $actual"
+            exit 1
+          else
+            echo [PASSED]
+          fi
+      - run: git stash # reset repo
+      - name: Test readme
+        uses: ./
+        with:
+          dockerfile: ../Dockerfile
+          base-dir: testing/test_readme
+          no-commit: true
+      - name: Check changes README
+        run: |
+          echo "Test: README"
+          expected="-go-v1.16.7
+          +go-v1.18.8"
+          actual=$(git diff -U0 testing | grep '^[+-]' | grep -Ev '^(--- a/|\+\+\+ b/)')
+          if ! [[ "$actual" == "$expected" ]] ; then
+            echo [FAILED]
+            echo "> expected: $expected"
+            echo "> actual:   $actual"
+            exit 1
+          else
+            echo [PASSED]
+          fi
+      - run: git stash # reset repo
+      - name: Test circleci
+        uses: ./
+        with:
+          dockerfile: ../Dockerfile
+          base-dir: testing/test_circleci
+          no-commit: true
+      - name: Check changes circlci
+        run: |
+          echo "Test: README"
+          expected="-golang:1.15.2
+          +golang:1.18.8"
+          actual=$(git diff -U0 testing | grep '^[+-]' | grep -Ev '^(--- a/|\+\+\+ b/)')
+          if ! [[ "$actual" == "$expected" ]] ; then
+            echo [FAILED]
+            echo "> expected: $expected"
+            echo "> actual:   $actual"
+            exit 1
+          else
+            echo [PASSED]
+          fi
+      - run: git stash # reset repo
+      - name: Test gomod multiple
+        uses: ./
+        with:
+          dockerfile: ../Dockerfile
+          base-dir: testing/test_gomod_multiple
+          no-commit: true
+      - name: Check changes gomod multiple
+        run: |
+          echo "Test: gomod multiple"
+          expected="-go 1.16
+          +go 1.18
+          -go 1.15
+          +go 1.18"
+          actual=$(git diff -U0 testing | grep '^[+-]' | grep -Ev '^(--- a/|\+\+\+ b/)')
+          if ! [[ "$actual" == "$expected" ]] ; then
+            echo [FAILED]
+            echo "> expected: $expected"
+            echo "> actual:   $actual"
+            exit 1
+          else
+            echo [PASSED]
+          fi
+      - run: git stash # reset repo
+      - name: Test github actions
+        uses: ./
+        with:
+          dockerfile: ../Dockerfile
+          base-dir: testing/test_gh_action
+          no-commit: true
+      - name: Check changes github actions
+        run: |
+          echo "Test: github actions"
+          expected="-go_version: \"1.14.6\"
+          +go_version: \"1.18.8\""
+          actual=$(git diff -U0 testing | grep '^[+-]' | grep -Ev '^(--- a/|\+\+\+ b/)')
+          if ! [[ "$actual" == "$expected" ]] ; then
+            echo [FAILED]
+            echo "> expected: $expected"
+            echo "> actual:   $actual"
+            exit 1
+          else
+            echo [PASSED]
+          fi

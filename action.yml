@@ -3,30 +3,83 @@ name: 'Solar Build and Run action'
 description: 'Build a project and run it on Virtual Hardware'
 inputs:
   dockerfile:
-    description: 'dockerfile to fetch go version from'
+    description: 'Dockerfile to fetch go version from'
     required: true
   branch:
-    description: 'branch to run on'
-    required: true
+    description: 'Branch to run on'
     default: ${{ github.ref_name }}
   message:
-    description: 'commit message'
-    required: true
+    description: 'Commit message (make sure to surround with "")'
+    default: '"update go version in files"'
+  rules:
+    description: 'File containing json rules describing what to replace and in which files'
+    default: ''
+  base-dir:
+    description: 'Base directory to run in relative to directory root'
+    default: .
+  no-commit:
+    description: 'Variable for not committing changes. This is used for running tests only. DO NOT USE!!!'
+    default: 'false'
+
 runs:
   using: "composite"
   steps:
     - name: Set short and long versions
       run: |
-        GO_FULL_VERSION=`grep -o 'golang:[0-9.]*' ${{ inputs.dockerfile }} | cut -d ":" -f2`
+        # Extract the go versions from the dockerfile
+        GO_FULL_VERSION=`grep -o 'golang:[0-9.]*' ${{ inputs.base-dir }}/${{ inputs.dockerfile }} | cut -d ":" -f2`
         GO_SHORT_VERSION=`echo ${GO_FULL_VERSION} | sed 's/\.[^.]*$//'`
         echo "GO_FULL_VERSION=$GO_FULL_VERSION" >> $GITHUB_ENV
         echo "GO_SHORT_VERSION=$GO_SHORT_VERSION" >> $GITHUB_ENV
       shell: bash
-    - name: Run replacements
+    - name: Set rules file
       run: |
-        sed -i -e 's/^go [0-9.]*$/go ${{ env.GO_SHORT_VERSION }}/g' $(find . -name 'go.mod')
+        # If the rules aren't set we need to set the path to refer to the actions directory (we cannot use action_path in the defaults)
+        if [[ "${{ inputs.rules }}" -eq "" ]] ; then
+          echo "RULES=${{ github.action_path }}/rules.json" >> $GITHUB_ENV
+        else
+          echo "RULES=${{ inputs.rules }}" >> $GITHUB_ENV
+        fi
+      shell: bash
+    - name: Make replacements
+      run: |
+        jq -c '.[]' ${{ env.RULES }} | while read rule; do
+
+          DIRECTORY=$(echo $rule | jq '.directory')
+          DIRECTORY="${DIRECTORY%\"}"
+          DIRECTORY="${DIRECTORY#\"}"
+          DIRECTORY="${{ inputs.base-dir }}/$DIRECTORY"
+
+          # If we have NOT set "find_recursive": true then we set the max depth for find to be the current directory
+          if [ -z "$(echo $rule | jq 'select(.find_recursive==true)')" ] ; then
+            FIND_ARGS="-maxdepth 1"
+          fi
+
+          # We extract the relevant fields from the JSON and strip the leading and trailing "
+          FILE_PATTERN=$(echo $rule | jq '.file_pattern')
+          FILE_PATTERN="${FILE_PATTERN%\"}"
+          FILE_PATTERN="${FILE_PATTERN#\"}"
+
+          FIND=$(echo $rule | jq '.find')
+          FIND="${FIND%\"}"
+          FIND="${FIND#\"}"
+
+          # In the case of "replace", we also replace the go versions with the values from the first step
+          REPLACE=$(echo $rule | jq '.replace')
+          REPLACE=$(echo $REPLACE | sed -e 's/GO_SHORT_VERSION/${{ env.GO_SHORT_VERSION }}/g' -e 's/GO_FULL_VERSION/${{ env.GO_FULL_VERSION }}/g')
+          REPLACE="${REPLACE%\"}"
+          REPLACE="${REPLACE#\"}"
+
+          # If the directory doesn't exist or the file is not in the directory then we can skip sed.
+          # This prevents errors from sed to do with files not existing (no '2> /dev/null' so we can catch other errors)
+          if [ -d "$DIRECTORY" ] && ! [ -z "$(find $DIRECTORY -name $FILE_PATTERN)" ] ; then
+            sed -i -e "s/$FIND/$REPLACE/g" $(find $DIRECTORY $FIND_ARGS -name $FILE_PATTERN)
+          fi
+        done
       shell: bash
     - name: Commit changes
+      if: ${{ inputs.no-commit != 'true' }}
       run: |
-        bash commit_changes.sh ${{ inputs.branch }} $(git diff --name-only | tr '\n' ' ') ${{ inputs.message }}
+        # Commit the changes using the existing commit_changes.sh script
+        bash ${{ github.action_path }}/commit_changes.sh ${{ inputs.branch }} $(git diff --name-only | tr '\n' ' ') ${{ inputs.message }}
       shell: bash
