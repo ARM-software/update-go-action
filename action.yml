@@ -78,11 +78,14 @@ runs:
             export CHANGES="$CHANGES $(git diff --name-only $FILES | tr '\n' ' ')"
           fi
         done <<< $(jq -c '.[]' ${{ env.RULES }})
+
+        CHANGES="${CHANGES%[[:space:]]}"
+        CHANGES="${CHANGES#[[:space:]]}"
         echo "CHANGES=$CHANGES" >> $GITHUB_ENV
 
       shell: bash
     - name: Commit changes
-      if: ${{ inputs.no-commit != 'true' }}
+      if: ${{ inputs.no-commit != 'true' && env.CHANGES != "" }}
       uses: stefanzweifel/git-auto-commit-action@v4
       with:
         commit_message: ":sparkles: Automatic changes -> ${{ inputs.message }}"
