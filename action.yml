@@ -77,9 +77,16 @@ runs:
           fi
         done
       shell: bash
-    - name: Commit changes
+    - name: Get changes to commit
       if: ${{ inputs.no-commit != 'true' }}
       run: |
-        # Commit the changes using the existing commit_changes.sh script
-        bash ${{ github.action_path }}/commit_changes.sh ${{ inputs.branch }} $(git diff --name-only | tr '\n' ' ') ${{ inputs.message }}
+        echo "CHANGES=$(git diff --name-only | tr '\n' ' ')" >> $GITHUB_ENV
       shell: bash
+    - name: Commit changes
+      if: ${{ inputs.no-commit != 'true' }}
+      uses: stefanzweifel/git-auto-commit-action@v4
+      with:
+        commit_message: ":sparkles: Automatic changes -> ${{ inputs.message }}"
+        file_pattern: ${{ env.CHANGES }}
+        commit_user_name: monty-bot
+        commit_user_email: monty-bot@arm.com
