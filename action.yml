@@ -43,7 +43,7 @@ runs:
       shell: bash
     - name: Make replacements
       run: |
-        jq -c '.[]' ${{ env.RULES }} | while read rule; do
+        while read rule; do
 
           DIRECTORY=$(echo $rule | jq '.directory')
           DIRECTORY="${DIRECTORY%\"}"
@@ -73,14 +73,13 @@ runs:
           # If the directory doesn't exist or the file is not in the directory then we can skip sed.
           # This prevents errors from sed to do with files not existing (no '2> /dev/null' so we can catch other errors)
           if [ -d "$DIRECTORY" ] && ! [ -z "$(find $DIRECTORY -name $FILE)" ] ; then
-            sed -i -e "s/$FIND/$REPLACE/g" $(find $DIRECTORY $FIND_ARGS -name $FILE)
+            FILES=$(find $DIRECTORY $FIND_ARGS -name $FILE)
+            sed -i -e "s/$FIND/$REPLACE/g" $FILES
+            export CHANGES="$CHANGES $(git diff --name-only $FILES | tr '\n' ' ')"
           fi
-        done
-      shell: bash
-    - name: Get changes to commit
-      if: ${{ inputs.no-commit != 'true' }}
-      run: |
-        echo "CHANGES=$(git diff --name-only | tr '\n' ' ')" >> $GITHUB_ENV
+        done <<< $(jq -c '.[]' ${{ env.RULES }})
+        echo "CHANGES=$CHANGES" >> $GITHUB_ENV
+
       shell: bash
     - name: Commit changes
       if: ${{ inputs.no-commit != 'true' }}
