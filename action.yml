@@ -56,9 +56,9 @@ runs:
           fi
 
           # We extract the relevant fields from the JSON and strip the leading and trailing "
-          FILE_PATTERN=$(echo $rule | jq '.file_pattern')
-          FILE_PATTERN="${FILE_PATTERN%\"}"
-          FILE_PATTERN="${FILE_PATTERN#\"}"
+          FILE=$(echo $rule | jq '.file')
+          FILE="${FILE%\"}"
+          FILE="${FILE#\"}"
 
           FIND=$(echo $rule | jq '.find')
           FIND="${FIND%\"}"
@@ -72,8 +72,8 @@ runs:
 
           # If the directory doesn't exist or the file is not in the directory then we can skip sed.
           # This prevents errors from sed to do with files not existing (no '2> /dev/null' so we can catch other errors)
-          if [ -d "$DIRECTORY" ] && ! [ -z "$(find $DIRECTORY -name $FILE_PATTERN)" ] ; then
-            sed -i -e "s/$FIND/$REPLACE/g" $(find $DIRECTORY $FIND_ARGS -name $FILE_PATTERN)
+          if [ -d "$DIRECTORY" ] && ! [ -z "$(find $DIRECTORY -name $FILE)" ] ; then
+            sed -i -e "s/$FIND/$REPLACE/g" $(find $DIRECTORY $FIND_ARGS -name $FILE)
           fi
         done
       shell: bash
