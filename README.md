@@ -19,6 +19,8 @@ To use the tool:
         rules: ''
         # The directory to run the action from
         base-dir: .
+        # Don't commit changes. This is used for running tests.
+        no-commit: false
 ```
 
 Note: Make sure to use the most recent tag for the `uses: Arm-Debug/update-go-action@TAG` part of the action.
