@@ -91,7 +91,7 @@ runs:
                 go mod tidy
                 cd -
 
-                CHANGES="$CHANGES $(echo $f | sed 's/go.mod/go.sum/g')"
+                CHANGES="$CHANGES $(git diff --name-only $(echo $f | sed 's/go.mod/go.sum/g') | tr '\n' ' ')"
               done
             fi
           fi
