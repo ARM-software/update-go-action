@@ -41,6 +41,9 @@ runs:
           echo "RULES=${{ inputs.rules }}" >> $GITHUB_ENV
         fi
       shell: bash
+    - uses: actions/setup-go@v2
+      with:
+        go-version: ${{ env.GO_FULL_VERSION }}
     - name: Make replacements
       run: |
         echo "CHANGES=" >> $GITHUB_ENV
@@ -77,6 +80,17 @@ runs:
           if [ -d "$DIRECTORY" ] && ! [ -z "$(find $DIRECTORY -name $FILE)" ] ; then
             FILES=$(find $DIRECTORY $FIND_ARGS -name $FILE)
             sed -i -e "s/$FIND/$REPLACE/g" $FILES
+
+            if [ "$(echo $rule | jq 'select(.go_mod_tidy==true)')" ] ; then
+              for f in $FILES
+              do
+                echo "Running 'go mod tidy' in $f"
+                cd $(dirname $f)
+                go mod tidy
+                cd -
+              done
+            fi
+
             CHANGES="$CHANGES $(git diff --name-only $FILES | tr '\n' ' ')"
           fi
         done <<< $(jq -c '.[]' ${{ env.RULES }})

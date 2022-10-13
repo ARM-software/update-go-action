@@ -3,6 +3,7 @@
         "file": "go.mod",
         "directory": ".",
         "find_recursive": true,
+        "go_mod_tidy": true,
         "find": "^go [0-9.]*$",
         "replace": "go GO_SHORT_VERSION"
     },

@@ -3,18 +3,26 @@ on:
     branches:
       - "*"
 
+env:
+  go_version: "1.18.1"
+
 jobs:
   custom_test:
     runs-on: ubuntu-latest
     name: Test update-go action
     steps:
       - uses: actions/checkout@v3
+      - name: Set up Go
+        uses: actions/setup-go@v2
+        with:
+          go-version: ${{ env.go_version }}
       - name: Test gomod
         uses: ./
         with:
           dockerfile: ../Dockerfile
           base-dir: testing/test_gomod
           no-commit: true
+        continue-on-error: true
       - name: Check changes gomod
         run: |
           echo "Test: gomod"
@@ -40,7 +48,7 @@ jobs:
         run: |
           echo "Test: README"
           expected="-go-v1.16.7
-          +go-v1.18.8"
+          +go-v1.18.7"
           actual=$(git diff -U0 testing | grep '^[+-]' | grep -Ev '^(--- a/|\+\+\+ b/)')
           if ! [[ "$actual" == "$expected" ]] ; then
             echo [FAILED]
@@ -61,7 +69,7 @@ jobs:
         run: |
           echo "Test: README"
           expected="-golang:1.15.2
-          +golang:1.18.8"
+          +golang:1.18.7"
           actual=$(git diff -U0 testing | grep '^[+-]' | grep -Ev '^(--- a/|\+\+\+ b/)')
           if ! [[ "$actual" == "$expected" ]] ; then
             echo [FAILED]
@@ -78,6 +86,7 @@ jobs:
           dockerfile: ../Dockerfile
           base-dir: testing/test_gomod_multiple
           no-commit: true
+        continue-on-error: true
       - name: Check changes gomod multiple
         run: |
           echo "Test: gomod multiple"
@@ -105,7 +114,7 @@ jobs:
         run: |
           echo "Test: github actions"
           expected="-go_version: \"1.14.6\"
-          +go_version: \"1.18.8\""
+          +go_version: \"1.18.7\""
           actual=$(git diff -U0 testing | grep '^[+-]' | grep -Ev '^(--- a/|\+\+\+ b/)')
           if ! [[ "$actual" == "$expected" ]] ; then
             echo [FAILED]

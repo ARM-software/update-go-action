@@ -1,3 +1,3 @@
-FROM golang:1.18.8
+FROM golang:1.18.7
 
 # do nothing
