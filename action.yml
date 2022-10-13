@@ -10,7 +10,7 @@ inputs:
     default: ${{ github.ref_name }}
   message:
     description: 'Commit message (make sure to surround with "")'
-    default: '"update go version in files"'
+    default: '👷 Golang version updates [ci skip]'
   rules:
     description: 'File containing json rules describing what to replace and in which files'
     default: ''
