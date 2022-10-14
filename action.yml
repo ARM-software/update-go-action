@@ -20,6 +20,9 @@ inputs:
   no-commit:
     description: 'Variable for not committing changes. This is used for running tests only. DO NOT USE!!!'
     default: 'false'
+  token:
+    description: 'GitHub token for accessing private repositories (optional)'
+    required: false
 
 runs:
   using: "composite"
@@ -44,6 +47,12 @@ runs:
     - uses: actions/setup-go@v2
       with:
         go-version: ${{ env.GO_FULL_VERSION }}
+    - name: Set access to private repositories
+      if: ${{ inputs.token }}
+      run: |
+        go env -w GOPRIVATE=github.com/Arm-Debug
+        git config --global url."https://${{ inputs.token }}:x-oauth-basic@github.com/Arm-Debug".insteadOf "https://github.com/Arm-Debug"
+      shell: bash
     - name: Make replacements
       run: |
         echo "CHANGES=" >> $GITHUB_ENV
