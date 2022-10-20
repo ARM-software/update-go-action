@@ -95,12 +95,13 @@ runs:
             if [ "$(echo $rule | jq 'select(.go_mod_tidy==true)')" ] ; then
               for f in $FILES
               do
-                echo "Running 'go mod tidy' in $f"
-                cd $(dirname $f)
+                DIR=$(dirname $f)
+                echo "Running 'go mod tidy' in $DIR"
+                cd $DIR
                 go mod tidy
                 cd -
-
-                CHANGES="$CHANGES $(git diff --name-only $(echo $f | sed 's/go.mod/go.sum/g') | tr '\n' ' ')"
+                
+                CHANGES="$CHANGES $(git diff --name-only $DIR | tr '\n' ' ')"
               done
             fi
           fi
