@@ -30,7 +30,7 @@ runs:
     - name: Set short and long versions
       run: |
         # Extract the go versions from the dockerfile
-        GO_FULL_VERSION=`grep -o 'golang:[0-9.]*' ${{ inputs.base-dir }}/${{ inputs.dockerfile }} | cut -d ":" -f2`
+        GO_FULL_VERSION=`grep -m 1 -o 'golang:[0-9.]*' ${{ inputs.base-dir }}/${{ inputs.dockerfile }} | cut -d ":" -f2`
         GO_SHORT_VERSION=`echo ${GO_FULL_VERSION} | sed 's/\.[^.]*$//'`
         echo "GO_FULL_VERSION=$GO_FULL_VERSION" >> $GITHUB_ENV
         echo "GO_SHORT_VERSION=$GO_SHORT_VERSION" >> $GITHUB_ENV
