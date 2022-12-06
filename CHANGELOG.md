@@ -14,3 +14,18 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+"" "1.4.2" (2022-12-06)
+=======================
+
+Bugfixes
+--------
+
+- :bug: fixed action description (#202212060737)
+
+
+Misc
+----
+
+- #20221205153704
+
+
