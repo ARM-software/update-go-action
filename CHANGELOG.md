@@ -17,12 +17,6 @@ beta releases are not included in this history.
 "" "1.4.2" (2022-12-06)
 =======================
 
-No significant changes.
-
-
-"" "1.4.2" (2022-12-06)
-=======================
-
 Bugfixes
 --------
 
