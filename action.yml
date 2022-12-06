@@ -1,6 +1,6 @@
 # action.yaml
-name: 'Solar Build and Run action'
-description: 'Build a project and run it on Virtual Hardware'
+name: 'Update go action'
+description: 'Update the golang version of a go project'
 inputs:
   dockerfile:
     description: 'Dockerfile to fetch go version from'
