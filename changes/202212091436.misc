@@ -1,0 +1,1 @@
+Fix the `go.mod` so that it is a valid file according to `go`
