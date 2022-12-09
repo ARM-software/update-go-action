@@ -14,6 +14,23 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+"" "1.4.3" (2022-12-09)
+=======================
+
+Bugfixes
+--------
+
+- Dependency upgrade: checkout-3 (#20221206103101)
+- Dependency upgrade: setup-python-4 (#20221206125142)
+- Dependency upgrade: fetch-metadata-1.3.5 (#20221206125209)
+
+
+Misc
+----
+
+- #202212091436
+
+
 "" "1.4.2" (2022-12-06)
 =======================
 
