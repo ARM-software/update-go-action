@@ -14,6 +14,21 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+"" "1.4.4" (2022-12-22)
+=======================
+
+Bugfixes
+--------
+
+- Dependency upgrade: checkout-3 (#20221221220553, #20221221220555)
+
+
+Misc
+----
+
+- #202212212202
+
+
 "" "1.4.3" (2022-12-09)
 =======================
 
