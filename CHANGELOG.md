@@ -1,5 +1,5 @@
 <!--
-Copyright (C) 2020-2022 Arm Limited or its affiliates and Contributors. All rights reserved.
+Copyright (C) 2020-2023 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
 -->
 # Changelog
@@ -13,6 +13,16 @@ This document contains a history of significant changes which have been released
 beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
+
+"" "1.4.5" (2023-02-20)
+=======================
+
+Bugfixes
+--------
+
+- Dependency upgrade: fetch-metadata-1.3.6 (#20230124091504)
+- Dependency upgrade: setup-go-3 (#20230220102242)
+
 
 "" "1.4.4" (2022-12-22)
 =======================
