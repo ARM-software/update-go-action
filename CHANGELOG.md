@@ -14,6 +14,15 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+"" "1.5.0" (2023-07-03)
+=======================
+
+Features
+--------
+
+- add changes to release.yml to rules.json (#20230703131149)
+
+
 "" "1.4.5" (2023-02-20)
 =======================
 
