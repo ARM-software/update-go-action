@@ -14,6 +14,15 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+"" "1.6.0" (2023-07-03)
+=======================
+
+Features
+--------
+
+- add .self_ci.yml to rules (#20230703134711)
+
+
 "" "1.5.0" (2023-07-03)
 =======================
 
