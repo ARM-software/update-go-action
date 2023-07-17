@@ -14,6 +14,23 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+"" "1.7.0" (2023-07-17)
+=======================
+
+Features
+--------
+
+- Use reusable workflow for release action (#20230717094229)
+
+
+Bugfixes
+--------
+
+- Dependency upgrade: setup-go-4 (#20230316100654)
+- Dependency upgrade: fetch-metadata-1.4.0 (#20230418090537)
+- :bug: Make sure that go.sum is removed before `go mod tidy` to avoid checksum conflicts (#20230717093043)
+
+
 "" "1.6.0" (2023-07-03)
 =======================
 
