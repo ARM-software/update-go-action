@@ -1,0 +1,1 @@
+:bug: Make sure that go.sum is removed before `go mod tidy` to avoid checksum conflicts

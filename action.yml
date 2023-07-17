@@ -96,8 +96,9 @@ runs:
               for f in $FILES
               do
                 DIR=$(dirname $f)
-                echo "Running 'go mod tidy' in $DIR"
+                echo "Removing go.sum and running 'go mod tidy' in $DIR"
                 cd $DIR
+                rm go.sum
                 go mod tidy
                 cd -
                 
