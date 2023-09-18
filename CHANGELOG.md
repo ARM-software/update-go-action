@@ -14,6 +14,15 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+"" "1.8.0" (2023-09-18)
+=======================
+
+Features
+--------
+
+- Adding more CI workflow files to `rules.json` so that services workflows use latest golang images (#202309181042)
+
+
 "" "1.7.0" (2023-07-17)
 =======================
 
