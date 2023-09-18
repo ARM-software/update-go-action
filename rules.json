@@ -20,6 +20,24 @@
         "replace": "go_version: \\\"GO_FULL_VERSION\\\""
     },
     {
+        "file": "ci-prod.yml",
+        "directory": ".github/workflows/",
+        "find": "go_version: \\\"[0-9.]*\\\"$",
+        "replace": "go_version: \\\"GO_FULL_VERSION\\\""
+    },
+    {
+        "file": "ci-qa.yml",
+        "directory": ".github/workflows/",
+        "find": "go_version: \\\"[0-9.]*\\\"$",
+        "replace": "go_version: \\\"GO_FULL_VERSION\\\""
+    },
+    {
+        "file": "ci-pull-requests.yml",
+        "directory": ".github/workflows/",
+        "find": "go_version: \\\"[0-9.]*\\\"$",
+        "replace": "go_version: \\\"GO_FULL_VERSION\\\""
+    },
+    {
         "file": "update-client.yml",
         "directory": ".github/workflows/",
         "find": "go_version: \\\"[0-9.]*\\\"$",
