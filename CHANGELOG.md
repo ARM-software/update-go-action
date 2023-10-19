@@ -14,6 +14,15 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+"" "1.9.0" (2023-10-19)
+=======================
+
+Features
+--------
+
+- Match either 'golang' or 'goreleaser-cross' in dockerfile for update-go (#20231019154016)
+
+
 "" "1.8.0" (2023-09-18)
 =======================
 
