@@ -124,3 +124,24 @@ jobs:
           else
             echo [PASSED]
           fi
+      - run: git stash # reset repo
+      - name: Test goreleaser dockerfile
+        uses: ./
+        with:
+          dockerfile: ../Dockerfile.goreleaser
+          base-dir: testing/test_goreleaser_dockerfile
+          no-commit: true
+      - name: Check changes goreleaser dockerfile
+        run: |
+          echo "Test: goreleaser dockerfile"
+          expected="-go 1.16
+          +go 1.21"
+          actual=$(git diff -U0 testing | grep '^[+-]' | grep -Ev '^(--- a/|\+\+\+ b/)')
+          if ! [[ "$actual" == "$expected" ]] ; then
+            echo [FAILED]
+            echo "> expected: $expected"
+            echo "> actual:   $actual"
+            exit 1
+          else
+            echo [PASSED]
+          fi
