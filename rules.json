@@ -56,6 +56,12 @@
         "replace": "go_version: \\\"GO_FULL_VERSION\\\""
     },
     {
+        "file": "release.yml",
+        "directory": ".github/workflows/",
+        "find": "x-default-go-version: &x-default-go-version \\\"[0-9.]*\\\"$",
+        "replace": "x-default-go-version: &x-default-go-version \\\"GO_FULL_VERSION\\\""
+    },
+    {
         "file": "README.md",
         "directory": ".",
         "find": "go-v[0-9.]*",
