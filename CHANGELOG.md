@@ -1,5 +1,5 @@
 <!--
-Copyright (C) 2020-2023 Arm Limited or its affiliates and Contributors. All rights reserved.
+Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
 -->
 # Changelog
@@ -13,6 +13,15 @@ This document contains a history of significant changes which have been released
 beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
+
+"1.9.1" (2026-02-18)
+====================
+
+Bugfixes
+--------
+
+- :gear: Update replace rule for release.yml (#20260218154947)
+
 
 "" "1.9.0" (2023-10-19)
 =======================
