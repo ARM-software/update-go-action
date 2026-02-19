@@ -14,6 +14,15 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+"1.9.2" (2026-02-19)
+====================
+
+Bugfixes
+--------
+
+- :bug: `release.yml` Escape '&' replacement rule (#20260218182933)
+
+
 "1.9.1" (2026-02-18)
 ====================
 
