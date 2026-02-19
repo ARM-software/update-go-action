@@ -1,0 +1,3 @@
+name: release
+
+x-default-go-version: &x-default-go-version "1.14.6"

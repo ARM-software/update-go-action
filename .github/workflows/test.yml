@@ -145,3 +145,24 @@ jobs:
           else
             echo [PASSED]
           fi
+      - run: git stash # reset repo
+      - name: Test release yaml rule
+        uses: ./
+        with:
+          dockerfile: ../Dockerfile
+          base-dir: testing/test_release
+          no-commit: true
+      - name: Check changes release yaml
+        run: |
+          echo "Test: release yaml rule"
+          expected="-x-default-go-version: &x-default-go-version \"1.14.6\"
+          +x-default-go-version: &x-default-go-version \"1.18.7\""
+          actual=$(git diff -U0 testing | grep '^[+-]' | grep -Ev '^(--- a/|\+\+\+ b/)')
+          if ! [[ "$actual" == "$expected" ]] ; then
+            echo [FAILED]
+            echo "> expected: $expected"
+            echo "> actual:   $actual"
+            exit 1
+          else
+            echo [PASSED]
+          fi
