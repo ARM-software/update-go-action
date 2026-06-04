@@ -72,5 +72,12 @@
         "directory": ".circleci",
         "find": "golang:[0-9.]*$",
         "replace": "golang:GO_FULL_VERSION"
+    },
+    {
+        "file": "go.work",
+        "directory": ".",
+        "find_recursive": true,
+        "find": "^go [0-9.]*$",
+        "replace": "go GO_SHORT_VERSION"
     }
 ]
