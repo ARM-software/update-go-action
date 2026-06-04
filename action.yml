@@ -115,7 +115,7 @@ runs:
       shell: bash
     - name: Commit changes
       if: ${{ inputs.no-commit != 'true' && env.CHANGES }}
-      uses: stefanzweifel/git-auto-commit-action@v4
+      uses: stefanzweifel/git-auto-commit-action@v7
       with:
         commit_message: ":sparkles: Automatic changes -> ${{ inputs.message }}"
         file_pattern: ${{ env.CHANGES }}
