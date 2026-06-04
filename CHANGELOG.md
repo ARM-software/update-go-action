@@ -14,6 +14,15 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+"1.11.0" (2026-06-04)
+=====================
+
+Features
+--------
+
+- :sparkles: Changes to support  `go.work` (#202606041640)
+
+
 "1.10.0" (2026-06-04)
 =====================
 
