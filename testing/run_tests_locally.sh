@@ -51,6 +51,22 @@ run_action() {
 
   # Step: Make replacements
   CHANGES=""
+  TIDY_DIRS=()
+  WORK_DIRS=()
+
+  contains_dir() {
+    local needle="$1"
+    shift
+
+    local dir
+    for dir in "$@"; do
+      if [ "$dir" = "$needle" ] ; then
+        return 0
+      fi
+    done
+
+    return 1
+  }
 
   while read rule; do
 
@@ -82,8 +98,8 @@ run_action() {
 
     # If the directory doesn't exist or the file is not in the directory then we can skip sed.
     # This prevents errors from sed to do with files not existing (no '2> /dev/null' so we can catch other errors)
-    if [ -d "$DIRECTORY" ] && ! [ -z "$(find $DIRECTORY -name $FILE)" ] ; then
-      FILES=$(find $DIRECTORY $FIND_ARGS -name $FILE)
+    if [ -d "$DIRECTORY" ] && ! [ -z "$(find "$DIRECTORY" -name "$FILE")" ] ; then
+      FILES=$(find "$DIRECTORY" $FIND_ARGS -name "$FILE")
       sed -i -e "s/$FIND/$REPLACE/g" $FILES
 
       CHANGES="$CHANGES $(git diff --name-only $FILES | tr '\n' ' ')"
@@ -92,17 +108,43 @@ run_action() {
         for f in $FILES
         do
           DIR=$(dirname $f)
-          echo "Removing go.sum and running 'go mod tidy' in $DIR"
-          cd $DIR
-          rm -f go.sum
-          go mod tidy
-          cd -
 
-          CHANGES="$CHANGES $(git diff --name-only $DIR | tr '\n' ' ')"
+          if [ "$FILE" = "go.work" ] ; then
+            if ! contains_dir "$DIR" "${WORK_DIRS[@]}" ; then
+              WORK_DIRS+=("$DIR")
+            fi
+          else
+            if ! contains_dir "$DIR" "${TIDY_DIRS[@]}" ; then
+              TIDY_DIRS+=("$DIR")
+            fi
+          fi
         done
       fi
     fi
   done <<< $(jq -c '.[]' $RULES)
+
+  for DIR in "${TIDY_DIRS[@]}"
+  do
+    echo "Removing go.sum and running 'go mod tidy' in $DIR"
+    (
+      cd "$DIR"
+      rm -f go.sum
+      go mod tidy
+    )
+
+    CHANGES="$CHANGES $(git diff --name-only "$DIR" | tr '\n' ' ')"
+  done
+
+  for DIR in "${WORK_DIRS[@]}"
+  do
+    echo "Running 'go work sync' in $DIR"
+    (
+      cd "$DIR"
+      go work sync
+    )
+
+    CHANGES="$CHANGES $(git diff --name-only "$DIR" | tr '\n' ' ')"
+  done
 
   CHANGES="${CHANGES%[[:space:]]}"
   CHANGES="${CHANGES#[[:space:]]}"
@@ -181,5 +223,13 @@ git stash
 # Test: goreleaser dockerfile
 run_action "../Dockerfile.goreleaser" "testing/test_goreleaser_dockerfile" "true"
 check_diff "goreleaser dockerfile" $'-go 1.16\n+go 1.21'
+
+git stash
+
+# Test: go workspace
+if ! run_action_allow_failure "../Dockerfile" "testing/test_gowork" "true"; then
+  echo "Action failed (continue-on-error: true)"
+fi
+check_diff "go workspace" $'-go 1.16\n+go 1.18\n-go 1.16\n+go 1.18\n-go 1.15\n+go 1.18'
 
 git stash

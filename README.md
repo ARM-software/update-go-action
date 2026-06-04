@@ -1,8 +1,10 @@
 # update-go-action
 
-Action for updating go version within the `REAMDE`, `CI`, and `go.mod` files a repository.
+Action for updating go version within the `README`, CI, `go.mod`, and `go.work` files in a repository.
 
 The rules for how the go versions should be replaced can be found in the `rules.json` file, this is also where you will add new rules.
+
+When a rule sets `go_mod_tidy: true`, the action runs `go mod tidy` for matched `go.mod` files and `go work sync` for matched `go.work` files after all module tidies have finished.
 
 To use the tool:
 
