@@ -14,6 +14,25 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+"1.10.0" (2026-06-04)
+=====================
+
+Features
+--------
+
+- :sparkles: Support `go.work` (#202606041500)
+
+
+Bugfixes
+--------
+
+- Dependency upgrade: fetch-metadata-3.0.0 (#20260414081916)
+- Dependency upgrade: checkout-6 (#20260414081921)
+- Dependency upgrade: git-auto-commit-action-7 (#20260414081924)
+- Dependency upgrade: setup-python-6 (#20260414081930)
+- Dependency upgrade: setup-go-6 (#20260604140442)
+
+
 "1.9.2" (2026-02-19)
 ====================
 
