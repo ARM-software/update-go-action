@@ -1,1 +1,0 @@
-:recycle: Address linter findings by pinning workflow actions, tightening workflow permissions and checkout settings, switching self-references to `$/`, moving secret checks to CDS, and hardening the composite action shell scripts

@@ -14,6 +14,28 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.12.0 (2026-11-26)
+
+## Features
+
+- :gear: Make the private dependency prefix configurable for token-based access (#20261126174500)
+- :book: Add guides explaining how update-go-action propagates Go version changes from a Docker image (#20261126183500)
+- :recycle: Address linter findings by pinning workflow actions, tightening workflow permissions and checkout settings, switching self-references to `$/`, moving secret checks to CDS, and hardening the composite action shell scripts (#20261126201000)
+
+## Bugfixes
+
+- :lock: Use x-access-token for private dependency Git URL rewriting and document the GitHub auth references (#20261126190500)
+- Dependency upgrade: fetch-metadata-3.1.0 (#20261021081316243554828)
+- Dependency upgrade: setup-go-7 (#20261021081316768930240)
+- Dependency upgrade: setup-python-7 (#20261021081329577784170)
+- Dependency upgrade: checkout-7 (#20261021081330589164249)
+- :green_heart: Lint the action itself, not just the workflows (#20261126105638279211400)
+
+## Misc
+
+- #20261126165149084161767
+
+
 "1.11.0" (2026-06-04)
 =====================
 
