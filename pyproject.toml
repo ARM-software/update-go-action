@@ -1,11 +1,11 @@
 #
-# Copyright (C) 2020-2022 Arm Limited or its affiliates and Contributors. All rights reserved.
+# Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 #
 [ProjectConfig]
 # Only path variables can and must contain 'DIR', 'PATH' or 'ROOT' in their name as
 # these tokens are used to identify path variables from other variable types.
-PROJECT_NAME = "Update go action"
+PROJECT_NAME = "Update Go Action"
 PACKAGE_NAME = "update-go-action"
 PROJECT_UUID = '7d94869e-75c2-4176-87a5-52e47fbb6337'
 PROJECT_ROOT = "."
@@ -22,6 +22,24 @@ CHANGELOG_FILE_PATH = "CHANGELOG.md"
 AWS_BUCKET=""
 PROGRAMMING_LANGUAGE = "github_actions"
 MASTER_BRANCH = "main"
+
+[project]
+name = "update-go-action"
+description = "GitHub Action for updating Go versions across repository files such as README, workflows, go.mod, and go.work."
+readme = "README.md"
+dynamic = ["version"]
+license = { file = "LICENSE" }
+keywords = ["github-actions", "go", "automation", "dependencies"]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Topic :: Software Development :: Build Tools",
+]
+
+[project.urls]
+Homepage = "https://github.com/Arm-Debug/update-go-action"
+Repository = "https://github.com/Arm-Debug/update-go-action"
+Issues = "https://github.com/Arm-Debug/update-go-action/issues"
+Changelog = "https://github.com/Arm-Debug/update-go-action/blob/main/CHANGELOG.md"
 
 [AutoVersionConfig]
 CONFIG_NAME = "JAVA"

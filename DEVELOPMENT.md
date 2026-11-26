@@ -1,8 +1,23 @@
 <!--
-Copyright (C) 2020-2022 Arm Limited or its affiliates and Contributors. All rights reserved.
+Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
 SPDX-License-Identifier: Apache-2.0
 -->
 # Development and Testing
+
+## Local testing
+
+The repository includes a local test harness for the action:
+
+```bash
+bash testing/run_tests_locally.sh
+```
+
+Required tools:
+
+- `bash`
+- `git`
+- `go`
+- `jq`
 
 # Dependency upgrades
 
@@ -37,18 +52,27 @@ The CI supports three release flows:
 
 The version number will be automatically calculated, based on the news files.
 
-# Detecting secrets
+## Detecting secrets
 
-So that no secrets are committed back to the repository, a combination of two tools are run in CI:
-- [GitLeaks]() : Scans the git history for usual secrets (e.g. AWS keys, etc.)
-- [detect-secrets](https://github.com/Yelp/detect-secrets): Scans only the current state of the repository for anything which can look like secrets (strings with high entropy)
+Use both of the following checks before release work or before making the repository public:
 
-For the latter, False positive keys are stored in the [baseline](./.secrets.baseline) which `detect-secrets` checks against when it runs
+- [TruffleHog](https://github.com/trufflesecurity/trufflehog): scans git history for committed secrets.
+- [CDS](https://github.com/ARMmbed/continuous-delivery-scripts)'s `cd-detect-secrets`: checks tracked files with [detect-secrets](https://github.com/Yelp/detect-secrets) against the repository baseline.
+
+Example commands:
+
+```bash
+trufflehog git --no-update https://github.com/Arm-Debug/update-go-action.git
+python -m pip install --upgrade 'continuous-delivery-scripts>=4.8.0'
+cd-detect-secrets
+```
+
+False positives are stored in the [baseline](./.secrets.baseline), which `cd-detect-secrets` checks against when it runs.
 
 ## Baseline & False positives
 
-To flag individual false positives add comment `# pragma: allowlist secret` to line with secret
+To flag an individual false positive, add the comment `# pragma: allowlist secret` to the line containing the value.
 
-To add all suspected secrets in the repository (excluding ones with an allow secret comment), run `detect-secrets scan --all-files --exclude-files '.*go\.sum$' --exclude-files '.*\.html$' --exclude-files '.*\.properties$' --exclude-files 'ci.yml' --exclude-files '\.git' > .secrets.baseline`
+To run the same secret-detection flow locally that CI uses, install [CDS](https://github.com/ARMmbed/continuous-delivery-scripts) and run `cd-detect-secrets` instead of invoking `detect-secrets scan` directly.
 
-If on Windows: then change the encoding of the .secrets.baseline file to UTF-8 then convert all `\` to `/` in the .secrets.baseline file
+If on Windows, change the encoding of `.secrets.baseline` to UTF-8 and convert all `\` path separators in the file to `/`.

@@ -1,3 +1,13 @@
+<!--
+Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
 # Scripts
 
-This folder aims to gather all of the scripts that may be used through our Continuous Integration to promote DRY as well as providing a single source of truth for configuration of environment (so that if there is a move to another CI provider, we only need to deal with scripts located in this folder).
+This directory contains helper scripts used by local development and CI.
+
+Keeping shared logic here helps avoid duplicating setup steps across workflows.
+
+Current contents:
+
+- `setup_github.sh`: rewrites HTTPS clone URLs for a private dependency prefix so CI can fetch private Go modules with a token.

@@ -1,6 +1,10 @@
 #!/bin/bash
-# Copyright (C) 2020 Arm Ltd. All rights reserved.
-#
-# The aim of this script is to provide a generic approach to
-# enable private repository dependencies to be downloaded by Go modules.
-git config --global url."https://${GIT_TOKEN}:x-oauth-basic@github.com/Arm-Debug".insteadOf "https://github.com/Arm-Debug"
+##
+## Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+## SPDX-License-Identifier: Apache-2.0
+##
+set -euo pipefail
+
+GIT_PRIVATE_PREFIX="${GIT_PRIVATE_PREFIX:-github.com/Arm-Debug}"
+
+git config --global url."https://x-access-token:${GIT_TOKEN}@${GIT_PRIVATE_PREFIX}".insteadOf "https://${GIT_PRIVATE_PREFIX}"

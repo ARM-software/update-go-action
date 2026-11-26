@@ -1,0 +1,197 @@
+name: Lint and Test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actionlint:
+    name: Lint workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Run actionlint
+        uses: docker://rhysd/actionlint:1.7.12
+        with:
+          args: -color
+
+  action-validator:
+    name: Validate action and workflow definitions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Run action-validator
+        uses: mpalmer/action-validator@76a805bbfcba3506d6cdb4bba1810ab504e0d72b # v0.9.0
+        with:
+          version: "0.9.0"
+          patterns: |
+            action.yml
+            action.yaml
+            :(glob)**/action.yml
+            :(glob)**/action.yaml
+            .github/workflows/*.yml
+            .github/workflows/*.yaml
+
+  composite-action-shellcheck:
+    name: Lint composite action shell
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+
+      - name: Install PyYAML
+        run: python -m pip install --disable-pip-version-check pyyaml
+
+      - name: Extract composite action shell scripts
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          action = yaml.safe_load(Path("action.yml").read_text(encoding="utf-8"))
+          output_dir = Path(".tmp/composite-action-shellcheck")
+          output_dir.mkdir(parents=True, exist_ok=True)
+
+          for old_file in output_dir.glob("*.sh"):
+              old_file.unlink()
+
+          steps = action.get("runs", {}).get("steps", [])
+          shell_count = 0
+
+          for index, step in enumerate(steps, start=1):
+              run = step.get("run")
+              shell = step.get("shell", "")
+              if not run or shell not in {"bash", "sh"}:
+                  continue
+
+              name = step.get("name", f"step-{index}")
+              safe_name = "".join(ch.lower() if ch.isalnum() else "-" for ch in name).strip("-") or f"step-{index}"
+              path = output_dir / f"{index:02d}-{safe_name}.sh"
+              sanitized_run = "#!/usr/bin/env bash\n" + run.replace("${{", "__GITHUB_EXPR_OPEN__").replace("}}", "__GITHUB_EXPR_CLOSE__")
+              path.write_text(sanitized_run, encoding="utf-8")
+              shell_count += 1
+
+          if shell_count == 0:
+              raise SystemExit("No bash/sh scripts found in action.yml")
+          PY
+
+      - name: Run ShellCheck on composite action shell
+        uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # v2.0.0
+        with:
+          version: v0.11.0
+          scandir: ./.tmp/composite-action-shellcheck
+
+  shellcheck:
+    name: Lint shell scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Run ShellCheck
+        uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # v2.0.0
+        with:
+          version: v0.11.0
+
+  zizmor:
+    name: Audit GitHub Actions security
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd # v0.8.1
+        with:
+          advanced-security: false
+          annotations: true
+          online-audits: true
+          version: "1.32.0"
+
+  test:
+    name: Test action (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Execute action
+        id: test-action
+        uses: $/
+        with:
+          dockerfile: testing/Dockerfile
+          no-commit: true
+
+  ci:
+    name: CI status
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: ${{ always() }}
+
+    needs:
+      - actionlint
+      - action-validator
+      - composite-action-shellcheck
+      - shellcheck
+      - zizmor
+      - test
+
+    steps:
+      - name: Check CI status
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        shell: bash
+        run: |
+          jq -e 'all(.[]; . == "success")' <<< "$RESULTS"

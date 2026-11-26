@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+##
+## Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+## SPDX-License-Identifier: Apache-2.0
+##
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -24,32 +28,30 @@ run_action() {
   local no_commit="${3:-true}"
   local rules="${4:-}"
   local token="${5:-}"
+  local private_module_prefix="${6:-}"
 
-  # Inputs from action.yml
   INPUT_DOCKERFILE="$dockerfile"
   INPUT_BASE_DIR="$base_dir"
   INPUT_NO_COMMIT="$no_commit"
   INPUT_RULES="$rules"
   INPUT_TOKEN="$token"
+  INPUT_PRIVATE_MODULE_PREFIX="$private_module_prefix"
 
-  # Step: Set short and long versions
-  GO_FULL_VERSION=$(grep -m 1 -o '\(\(golang\)\|\(goreleaser-cross\)\):v\?[0-9.]*' "$INPUT_BASE_DIR/$INPUT_DOCKERFILE" | cut -d ":" -f2 | sed 's/^v//g')
-  GO_SHORT_VERSION=$(echo "$GO_FULL_VERSION" | sed 's/\.[^.]*$//')
+  GO_FULL_VERSION=$(grep -m 1 -o '\(\(golang\)\|\(goreleaser-cross\)\):v\?[0-9.]*' "$INPUT_BASE_DIR/$INPUT_DOCKERFILE" | cut -d ':' -f2)
+  GO_FULL_VERSION="${GO_FULL_VERSION#v}"
+  GO_SHORT_VERSION="${GO_FULL_VERSION%.*}"
 
-  # Step: Set rules file
-  if [[ -z "$INPUT_RULES" ]] ; then
+  if [[ -z "$INPUT_RULES" ]]; then
     RULES="$GITHUB_ACTION_PATH/rules.json"
   else
     RULES="$INPUT_RULES"
   fi
 
-  # Step: Set access to private repositories
-  if [[ -n "$INPUT_TOKEN" ]] ; then
-    go env -w GOPRIVATE=github.com/Arm-Debug
-    git config --global url."https://${INPUT_TOKEN}:x-oauth-basic@github.com/Arm-Debug".insteadOf "https://github.com/Arm-Debug"
+  if [[ -n "$INPUT_TOKEN" && -n "$INPUT_PRIVATE_MODULE_PREFIX" ]]; then
+    go env -w "GOPRIVATE=${INPUT_PRIVATE_MODULE_PREFIX}"
+    git config --global url."https://x-access-token:${INPUT_TOKEN}@${INPUT_PRIVATE_MODULE_PREFIX}".insteadOf "https://${INPUT_PRIVATE_MODULE_PREFIX}"
   fi
 
-  # Step: Make replacements
   CHANGES=""
   TIDY_DIRS=()
   WORK_DIRS=()
@@ -60,7 +62,7 @@ run_action() {
 
     local dir
     for dir in "$@"; do
-      if [ "$dir" = "$needle" ] ; then
+      if [[ "$dir" == "$needle" ]]; then
         return 0
       fi
     done
@@ -68,66 +70,54 @@ run_action() {
     return 1
   }
 
-  while read rule; do
-
-    DIRECTORY=$(echo $rule | jq '.directory')
-    DIRECTORY="${DIRECTORY%\"}"
-    DIRECTORY="${DIRECTORY#\"}"
+  while IFS= read -r rule; do
+    DIRECTORY=$(jq -r '.directory' <<< "$rule")
     DIRECTORY="$INPUT_BASE_DIR/$DIRECTORY"
 
-    # If we have NOT set "find_recursive": true then we set the max depth for find to be the current directory
-    FIND_ARGS=""
-    if [ -z "$(echo $rule | jq 'select(.find_recursive==true)')" ] ; then
-      FIND_ARGS="-maxdepth 1"
+    FIND_ARGS=()
+    if ! jq -e '.find_recursive==true' >/dev/null <<< "$rule"; then
+      FIND_ARGS=(-maxdepth 1)
     fi
 
-    # We extract the relevant fields from the JSON and strip the leading and trailing "
-    FILE=$(echo $rule | jq '.file')
-    FILE="${FILE%\"}"
-    FILE="${FILE#\"}"
+    FILE=$(jq -r '.file' <<< "$rule")
+    FIND=$(jq -r '.find' <<< "$rule")
+    REPLACE=$(jq -r '.replace' <<< "$rule")
+    REPLACE="${REPLACE//GO_SHORT_VERSION/$GO_SHORT_VERSION}"
+    REPLACE="${REPLACE//GO_FULL_VERSION/$GO_FULL_VERSION}"
 
-    FIND=$(echo $rule | jq '.find')
-    FIND="${FIND%\"}"
-    FIND="${FIND#\"}"
+    if [[ ! -d "$DIRECTORY" ]]; then
+      continue
+    fi
 
-    # In the case of "replace", we also replace the go versions with the values from the first step
-    REPLACE=$(echo $rule | jq '.replace')
-    REPLACE=$(echo $REPLACE | sed -e "s/GO_SHORT_VERSION/${GO_SHORT_VERSION}/g" -e "s/GO_FULL_VERSION/${GO_FULL_VERSION}/g")
-    REPLACE="${REPLACE%\"}"
-    REPLACE="${REPLACE#\"}"
+    mapfile -t FILES < <(find "$DIRECTORY" "${FIND_ARGS[@]}" -name "$FILE")
+    if (( ${#FILES[@]} == 0 )); then
+      continue
+    fi
 
-    # If the directory doesn't exist or the file is not in the directory then we can skip sed.
-    # This prevents errors from sed to do with files not existing (no '2> /dev/null' so we can catch other errors)
-    if [ -d "$DIRECTORY" ] && ! [ -z "$(find "$DIRECTORY" -name "$FILE")" ] ; then
-      FILES=$(find "$DIRECTORY" $FIND_ARGS -name "$FILE")
-      sed -i -e "s/$FIND/$REPLACE/g" $FILES
+    sed -i -e "s/$FIND/$REPLACE/g" "${FILES[@]}"
+    CHANGES="$CHANGES $(git diff --name-only -- "${FILES[@]}" | tr '\n' ' ')"
 
-      CHANGES="$CHANGES $(git diff --name-only $FILES | tr '\n' ' ')"
+    if jq -e '.go_mod_tidy==true' >/dev/null <<< "$rule"; then
+      for f in "${FILES[@]}"; do
+        DIR=$(dirname "$f")
 
-      if [ "$(echo $rule | jq 'select(.go_mod_tidy==true)')" ] ; then
-        for f in $FILES
-        do
-          DIR=$(dirname $f)
-
-          if [ "$FILE" = "go.work" ] ; then
-            if ! contains_dir "$DIR" "${WORK_DIRS[@]}" ; then
-              WORK_DIRS+=("$DIR")
-            fi
-          else
-            if ! contains_dir "$DIR" "${TIDY_DIRS[@]}" ; then
-              TIDY_DIRS+=("$DIR")
-            fi
+        if [[ "$FILE" == "go.work" ]]; then
+          if ! contains_dir "$DIR" "${WORK_DIRS[@]}"; then
+            WORK_DIRS+=("$DIR")
           fi
-        done
-      fi
+        else
+          if ! contains_dir "$DIR" "${TIDY_DIRS[@]}"; then
+            TIDY_DIRS+=("$DIR")
+          fi
+        fi
+      done
     fi
-  done <<< $(jq -c '.[]' $RULES)
+  done < <(jq -c '.[]' "$RULES")
 
-  for DIR in "${TIDY_DIRS[@]}"
-  do
+  for DIR in "${TIDY_DIRS[@]}"; do
     echo "Removing go.sum and running 'go mod tidy' in $DIR"
     (
-      cd "$DIR"
+      cd "$DIR" || exit 1
       rm -f go.sum
       go mod tidy
     )
@@ -135,11 +125,10 @@ run_action() {
     CHANGES="$CHANGES $(git diff --name-only "$DIR" | tr '\n' ' ')"
   done
 
-  for DIR in "${WORK_DIRS[@]}"
-  do
+  for DIR in "${WORK_DIRS[@]}"; do
     echo "Running 'go work sync' in $DIR"
     (
-      cd "$DIR"
+      cd "$DIR" || exit 1
       go work sync
     )
 
@@ -149,8 +138,7 @@ run_action() {
   CHANGES="${CHANGES%[[:space:]]}"
   CHANGES="${CHANGES#[[:space:]]}"
 
-  # Step: Commit changes (skipped in test harness)
-  if [[ "$INPUT_NO_COMMIT" != "true" && -n "$CHANGES" ]] ; then
+  if [[ "$INPUT_NO_COMMIT" != "true" && -n "$CHANGES" ]]; then
     echo "Commit step skipped in local tests (CHANGES=$CHANGES)"
   fi
 }
@@ -160,7 +148,7 @@ run_action_allow_failure() {
   ( set -e; run_action "$@" )
   local status=$?
   set -e
-  return $status
+  return "$status"
 }
 
 check_diff() {
@@ -170,17 +158,16 @@ check_diff() {
   echo "Test: $name"
   local actual
   actual=$(git diff -U0 testing | grep '^[+-]' | grep -Ev '^(--- a/|\+\+\+ b/)')
-  if ! [[ "$actual" == "$expected" ]] ; then
-    echo [FAILED]
+  if ! [[ "$actual" == "$expected" ]]; then
+    echo "[FAILED]"
     echo "> expected: $expected"
     echo "> actual:   $actual"
     exit 1
   else
-    echo [PASSED]
+    echo "[PASSED]"
   fi
 }
 
-# Test: gomod (continue-on-error: true)
 if ! run_action_allow_failure "../Dockerfile" "testing/test_gomod" "true"; then
   echo "Action failed (continue-on-error: true)"
 fi
@@ -188,19 +175,16 @@ check_diff "gomod" $'-go 1.16\n+go 1.18'
 
 git stash
 
-# Test: README
 run_action "../Dockerfile" "testing/test_readme" "true"
 check_diff "README" $'-go-v1.16.7\n+go-v1.18.7'
 
 git stash
 
-# Test: circleci
 run_action "../Dockerfile" "testing/test_circleci" "true"
 check_diff "README" $'-golang:1.15.2\n+golang:1.18.7'
 
 git stash
 
-# Test: gomod multiple (continue-on-error: true)
 if ! run_action_allow_failure "../Dockerfile" "testing/test_gomod_multiple" "true"; then
   echo "Action failed (continue-on-error: true)"
 fi
@@ -208,25 +192,21 @@ check_diff "gomod multiple" $'-go 1.16\n+go 1.18\n-go 1.15\n+go 1.18'
 
 git stash
 
-# Test: github actions
 run_action "../Dockerfile" "testing/test_gh_action" "true"
 check_diff "github actions" $'-go_version: "1.14.6"\n+go_version: "1.18.7"'
 
 git stash
 
-# Test: release yaml
 run_action "../Dockerfile" "testing/test_release" "true"
 check_diff "release yaml" $'-x-default-go-version: &x-default-go-version "1.14.6"\n+x-default-go-version: &x-default-go-version "1.18.7"'
 
 git stash
 
-# Test: goreleaser dockerfile
 run_action "../Dockerfile.goreleaser" "testing/test_goreleaser_dockerfile" "true"
 check_diff "goreleaser dockerfile" $'-go 1.16\n+go 1.21'
 
 git stash
 
-# Test: go workspace
 if ! run_action_allow_failure "../Dockerfile" "testing/test_gowork" "true"; then
   echo "Action failed (continue-on-error: true)"
 fi

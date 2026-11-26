@@ -5,6 +5,10 @@ on:
       - production
   pull_request:
     branches: [ main ]
+
+permissions:
+  contents: read
+
 env:
   python-version: '3.10'
 
@@ -15,17 +19,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # Checkout with full history for to allow compare with base branch
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v7
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: ${{ env.python-version }}
-      - uses: FranzDiebold/github-env-vars-action@v2
+      - uses: FranzDiebold/github-env-vars-action@eca289d258cab206fbf074441d993b76882cdd5e # v2
       - name: Install CI/CD tools
         run: pip install continuous-delivery-scripts && pip list
       - name: Assert news
-        run: bash ./scripts/setup_github.sh && cd-assert-news -b ${CI_ACTION_REF_NAME}
+        run: bash ./scripts/setup_github.sh && cd-assert-news -b "${CI_ACTION_REF_NAME}"
         env:
           GIT_TOKEN: ${{ secrets.GIT_SECRET }}
       - name: Report failure if needed
@@ -35,18 +40,16 @@ jobs:
   detect-secrets:
     name: Check for secrets
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-    - uses: actions/setup-python@v7
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
     - name: Install tools
-      run: pip install detect-secrets==1.0.3 && pip list
-    - uses: actions/checkout@v7
+      run: python -m pip install --upgrade 'continuous-delivery-scripts>=4.8.0' && pip list
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       with:
         fetch-depth: 0
-    # FIXME: Gitleaks now requires a licence
-    #- name: Check for secrets using gitleaks
-    #  uses: zricethezav/gitleaks-action@master
-    #  with:
-    #    config-path: .gitleaks.toml
-    - name: Check for secrets using detect-secrets
-      run: git ls-files -z | xargs -0 detect-secrets-hook --baseline .secrets.baseline --exclude-files '.*go\.sum$' --exclude-files '.*\.html$' --exclude-files '.*\.properties$' --exclude-files 'ci.yml'
+        persist-credentials: false
+    - name: Check for secrets using CDS
+      run: cd-detect-secrets
       working-directory: .
