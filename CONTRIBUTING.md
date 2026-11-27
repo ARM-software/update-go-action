@@ -8,8 +8,8 @@ We appreciate contributions to this action. We are committed to fostering a welc
 
 There are several ways to contribute:
 
-- Raise an issue found via [GitHub Issues](https://github.com/Arm-Debug/update-go-action/issues).
-- Open a [pull request](https://github.com/Arm-Debug/update-go-action/pulls) to provide a fix, add an enhancement, or improve the documentation.
+- Raise an issue found via [GitHub Issues](https://github.com/ARM-software/update-go-action/issues).
+- Open a [pull request](https://github.com/ARM-software/update-go-action/pulls) to provide a fix, add an enhancement, or improve the documentation.
 
 
 ## How to Contribute Documentation or Code
