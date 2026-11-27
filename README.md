@@ -4,7 +4,7 @@ SPDX-License-Identifier: Apache-2.0
 -->
 # update-go-action
 
-[![Guides](https://img.shields.io/badge/Guides-GitHub%20Pages-blue?logo=github)](https://arm-debug.github.io/update-go-action)
+[![Guides](https://img.shields.io/badge/Guides-GitHub%20Pages-blue?logo=github)](https://arm-software.github.io/update-go-action)
 [![Licence](https://img.shields.io/badge/Licence-Apache%202.0-blue.svg)](./LICENSE)
 
 `update-go-action` is a composite GitHub Action that updates Go version references across common repository files such as `README.md`, CI workflows, `go.mod`, and `go.work`.
@@ -39,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: Arm-Debug/update-go-action@v1
+      - uses: ARM-software/update-go-action@v1
         with:
           dockerfile: Dockerfile
           branch: ${{ github.ref_name }}
@@ -54,7 +54,7 @@ Pin to a released tag or commit SHA in production workflows.
 If your repository depends on private Go modules, also provide a token and the shared private module prefix:
 
 ```yaml
-      - uses: Arm-Debug/update-go-action@v1
+      - uses: ARM-software/update-go-action@v1
         with:
           dockerfile: Dockerfile
           token: ${{ secrets.PRIVATE_MODULES_TOKEN }}

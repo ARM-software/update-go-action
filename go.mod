@@ -1,3 +1,3 @@
-module github.com/Arm-Debug/update-go-action
+module github.com/ARM-software/update-go-action
 
 go 1.18

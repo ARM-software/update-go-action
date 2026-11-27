@@ -45,7 +45,7 @@ The CI supports three release flows:
 
 ### Release workflow
 
-1. Navigate to the [GitHub Actions](https://github.com/Arm-Debug/update-go-action/actions/workflows/release.yml) page.
+1. Navigate to the [GitHub Actions](https://github.com/ARM-software/update-go-action/actions/workflows/release.yml) page.
 2. Select the **Run Workflow** button and type which kind of release you would like to make (i.e. release, beta or development).
 
 ### Version Numbers
@@ -62,7 +62,7 @@ Use both of the following checks before release work or before making the reposi
 Example commands:
 
 ```bash
-trufflehog git --no-update https://github.com/Arm-Debug/update-go-action.git
+trufflehog git --no-update https://github.com/ARM-software/update-go-action.git
 python -m pip install --upgrade 'continuous-delivery-scripts>=4.8.0'
 cd-detect-secrets
 ```
