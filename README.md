@@ -122,7 +122,7 @@ Each rule in `rules.json` describes where to search and what to replace. The act
 
 ## Project guides
 
-- [Guides index](./guides/README.md)
+- [Guides index](./guides/index.md)
 - [How the action works](./guides/how-it-works.md)
 - [Rules reference](./guides/rules.md)
 - [Contributing guide](./CONTRIBUTING.md)
