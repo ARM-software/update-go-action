@@ -14,6 +14,13 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.13.1 (2026-11-27)
+
+## Bugfixes
+
+- Configure the documentation generator to publish the repository guides and add a guides index page for rendering. (#202611271300)
+
+
 # 1.13.0 (2026-11-27)
 
 ## Features

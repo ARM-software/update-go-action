@@ -1,0 +1,173 @@
+<!--
+-- Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rules reference</title>
+  <meta name="description" content="Rules reference — Update Go Action.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>Rules reference</h1>
+<p>The action uses <a href="../rules.json"><code>rules.json</code></a> to decide which files to update and how to update them.</p>
+<h2>Rule fields</h2>
+<p>Each rule is a JSON object with these fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>file</code></td>
+<td>Yes</td>
+<td>File name or pattern passed to <code>find -name</code>.</td>
+</tr>
+<tr>
+<td><code>directory</code></td>
+<td>Yes</td>
+<td>Directory to search from, relative to <code>base-dir</code>.</td>
+</tr>
+<tr>
+<td><code>find</code></td>
+<td>Yes</td>
+<td>Pattern passed to <code>sed</code> for replacement.</td>
+</tr>
+<tr>
+<td><code>replace</code></td>
+<td>Yes</td>
+<td>Replacement string. Can include <code>GO_FULL_VERSION</code> or <code>GO_SHORT_VERSION</code>.</td>
+</tr>
+<tr>
+<td><code>find_recursive</code></td>
+<td>No</td>
+<td>If <code>true</code>, search subdirectories. If omitted, the search is limited to the configured directory.</td>
+</tr>
+<tr>
+<td><code>go_mod_tidy</code></td>
+<td>No</td>
+<td>If <code>true</code>, run <code>go mod tidy</code> for matching <code>go.mod</code> files or <code>go work sync</code> for matching <code>go.work</code> files after replacements.</td>
+</tr>
+</tbody>
+</table>
+<h2>How to add rules</h2>
+<p>To add a new built-in rule:</p>
+<ol>
+<li>Open <a href="../rules.json"><code>rules.json</code></a>.</li>
+<li>Add a new JSON object to the array.</li>
+<li>Set <code>directory</code> to the directory to search, relative to <code>base-dir</code>.</li>
+<li>Set <code>file</code> to the filename or filename pattern to match.</li>
+<li>Set <code>find</code> to the text pattern that currently matches the old Go version.</li>
+<li>Set <code>replace</code> to the new text, using <code>GO_FULL_VERSION</code> or <code>GO_SHORT_VERSION</code> as needed.</li>
+<li>Set <code>find_recursive: true</code> only if files may appear in subdirectories.</li>
+<li>Set <code>go_mod_tidy: true</code> only for <code>go.mod</code> or <code>go.work</code> rules that should trigger Go tooling after replacement.</li>
+</ol>
+<p>After adding a rule, run the local test harness or add a targeted test case under <code>testing/</code> so the new replacement behaviour is covered.</p>
+<h2>Choosing the replacement value</h2>
+<p>Use <code>GO_FULL_VERSION</code> when the destination file should contain the full Docker image version, such as <code>1.23.4</code>.</p>
+<p>Typical examples:</p>
+<ul>
+<li>GitHub Actions inputs like <code>go-version: 1.23.4</code></li>
+<li>README snippets or badges like <code>go-v1.23.4</code></li>
+<li>CI images like <code>golang:1.23.4</code></li>
+</ul>
+<p>Use <code>GO_SHORT_VERSION</code> when the destination file should contain only the major and minor version, such as <code>1.23</code>.</p>
+<p>Typical examples:</p>
+<ul>
+<li><code>go.mod</code></li>
+<li><code>go.work</code></li>
+</ul>
+<h2>Example: add a workflow rule</h2>
+<p>If a workflow file contains:</p>
+<pre><code class="language-yaml">go-version: &quot;1.22.7&quot;
+</code></pre>
+<p>add a rule like:</p>
+<pre><code class="language-json">{
+  &quot;file&quot;: &quot;my-workflow.yml&quot;,
+  &quot;directory&quot;: &quot;.github/workflows/&quot;,
+  &quot;find&quot;: &quot;go-version: \&quot;[0-9.]*\&quot;$&quot;,
+  &quot;replace&quot;: &quot;go-version: \&quot;GO_FULL_VERSION\&quot;&quot;
+}
+</code></pre>
+<h2>Example: add a README rule</h2>
+<p>If a README contains a version badge like:</p>
+<pre><code class="language-text">go-v1.22.7
+</code></pre>
+<p>add a rule like:</p>
+<pre><code class="language-json">{
+  &quot;file&quot;: &quot;README.md&quot;,
+  &quot;directory&quot;: &quot;.&quot;,
+  &quot;find&quot;: &quot;go-v[0-9.]*&quot;,
+  &quot;replace&quot;: &quot;go-vGO_FULL_VERSION&quot;
+}
+</code></pre>
+<h2>Example: add a recursive go.mod rule</h2>
+<p>If a repository has multiple modules in subdirectories, use a recursive <code>go.mod</code> rule:</p>
+<pre><code class="language-json">{
+  &quot;file&quot;: &quot;go.mod&quot;,
+  &quot;directory&quot;: &quot;.&quot;,
+  &quot;find_recursive&quot;: true,
+  &quot;go_mod_tidy&quot;: true,
+  &quot;find&quot;: &quot;^go [0-9.]*$&quot;,
+  &quot;replace&quot;: &quot;go GO_SHORT_VERSION&quot;
+}
+</code></pre>
+<p>This updates all matching <code>go.mod</code> files and then runs <code>go mod tidy</code> once per changed module directory.</p>
+<h2>Tips</h2>
+<ul>
+<li>Keep <code>find</code> patterns narrow enough that they only match the intended Go version line.</li>
+<li>Prefer adding a new rule over broadening an unrelated existing rule.</li>
+<li>Use <code>GO_FULL_VERSION</code> for image tags and tool versions.</li>
+<li>Use <code>GO_SHORT_VERSION</code> for <code>go.mod</code> and <code>go.work</code> language versions.</li>
+<li>If a new file type should be updated in tests, add a fixture under <code>testing/</code> and extend <code>testing/run_tests_locally.sh</code>.</li>
+</ul>
+<h2>Current built-in rules</h2>
+<p>The built-in <code>rules.json</code> updates:</p>
+<ul>
+<li><code>go.mod</code></li>
+<li><code>go.work</code></li>
+<li>selected GitHub workflow files under <code>.github/workflows/</code></li>
+<li><code>README.md</code></li>
+<li><code>.circleci/config.yml</code></li>
+</ul>
+<h2>Placeholder behaviour</h2>
+<p>Use <code>GO_FULL_VERSION</code> when the target file should contain the full version from the Docker image tag.</p>
+<p>Example:</p>
+<pre><code class="language-json">{
+  &quot;find&quot;: &quot;go_version: \&quot;[0-9.]*\&quot;$&quot;,
+  &quot;replace&quot;: &quot;go_version: \&quot;GO_FULL_VERSION\&quot;&quot;
+}
+</code></pre>
+<p>Use <code>GO_SHORT_VERSION</code> when the target file should contain only the major and minor version.</p>
+<p>Example:</p>
+<pre><code class="language-json">{
+  &quot;find&quot;: &quot;^go [0-9.]*$&quot;,
+  &quot;replace&quot;: &quot;go GO_SHORT_VERSION&quot;
+}
+</code></pre>
+<h2>Custom rules</h2>
+<p>To use your own rule set, pass the <code>rules</code> input and point it at a JSON file in the target repository.</p>
+<pre><code class="language-yaml">with:
+  dockerfile: Dockerfile
+  rules: .github/update-go-rules.json
+</code></pre>
+<p>This is useful when your repository stores the Go version in additional files beyond the defaults covered by the built-in <code>rules.json</code>.</p></main>
+</body>
+</html>

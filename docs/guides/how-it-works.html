@@ -1,0 +1,105 @@
+<!--
+-- Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How the action works</title>
+  <meta name="description" content="How the action works — Update Go Action.">
+  <style>
+    body{font:1.1rem/1.6 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+    a{color:#075985}pre{overflow:auto;background:#f3f4f6;padding:1rem}code{overflow-wrap:anywhere}
+    nav{border-bottom:1px solid #ccc;padding-bottom:1rem}li{margin:.4rem 0}
+  </style>
+  
+</head>
+<body>
+  <nav><a href="../index.html">Overview</a></nav>
+  <main><!--
+Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+<h1>How the action works</h1>
+<p>This action is designed to propagate a Go version change across a repository after the source Docker image has already been updated.</p>
+<h2>Intended flow</h2>
+<p>The usual workflow is:</p>
+<ol>
+<li>Update a Dockerfile in the target repository so it uses a newer Go image, typically from the official <code>golang</code> Docker image.</li>
+<li>Run <code>update-go-action</code> and point it at that Dockerfile.</li>
+<li>The action reads the Go version from the Dockerfile.</li>
+<li>The action updates other files that mention the Go version, based on <code>rules.json</code>.</li>
+<li>If configured by a rule, the action runs <code>go mod tidy</code> or <code>go work sync</code> so Go module files stay consistent.</li>
+</ol>
+<p>The action does not update the Dockerfile itself. It assumes the Dockerfile version change already happened and then synchronises the rest of the repository to match it.</p>
+<h2>Version source</h2>
+<p>The action extracts the version from the Docker image reference in the configured Dockerfile.</p>
+<p>Today it matches image references like:</p>
+<ul>
+<li><code>golang:1.23.4</code></li>
+<li><code>golang:v1.23.4</code></li>
+<li><code>ghcr.io/goreleaser/goreleaser-cross:v1.23.4</code></li>
+</ul>
+<p>It derives two values from that image tag:</p>
+<ul>
+<li><code>GO_FULL_VERSION</code>: the full version, such as <code>1.23.4</code></li>
+<li><code>GO_SHORT_VERSION</code>: the major and minor version, such as <code>1.23</code></li>
+</ul>
+<h2>How replacements happen</h2>
+<p>Replacement logic is defined in <a href="../rules.json"><code>rules.json</code></a>.</p>
+<p>Each rule tells the action:</p>
+<ul>
+<li>which directory to search</li>
+<li>which filenames to match</li>
+<li>which pattern to replace</li>
+<li>which replacement string to use</li>
+<li>whether to recurse into subdirectories</li>
+<li>whether the matching file should trigger <code>go mod tidy</code> or <code>go work sync</code></li>
+</ul>
+<p>Rules can use these placeholders inside replacement text:</p>
+<ul>
+<li><code>GO_FULL_VERSION</code></li>
+<li><code>GO_SHORT_VERSION</code></li>
+</ul>
+<p>This allows the action to update different file types correctly. For example:</p>
+<ul>
+<li><code>go.mod</code> and <code>go.work</code> usually use the short version, such as <code>go 1.23</code></li>
+<li>CI configuration often uses the full version, such as <code>1.23.4</code></li>
+<li>README badges or snippets may also use the full version</li>
+</ul>
+<h2>Post-processing</h2>
+<p>When a rule has <code>go_mod_tidy: true</code>:</p>
+<ul>
+<li>matched <code>go.mod</code> directories are collected and <code>go mod tidy</code> is run once per directory</li>
+<li>matched <code>go.work</code> directories are collected and <code>go work sync</code> is run once per directory</li>
+</ul>
+<p>This happens after all text replacements have completed.</p>
+<h2>Commit behaviour</h2>
+<p>If any files changed and <code>no-commit</code> is not <code>true</code>, the action commits the updated files automatically.</p>
+<p>If <code>no-commit: true</code> is set, the action still performs the updates but leaves the changes uncommitted.</p>
+<h2>Private dependencies</h2>
+<p>If <code>go mod tidy</code> or <code>go work sync</code> needs access to private Go modules, provide:</p>
+<ul>
+<li><code>token</code></li>
+<li><code>private-module-prefix</code></li>
+</ul>
+<p>When both inputs are set, the action:</p>
+<ul>
+<li>sets <code>GOPRIVATE</code></li>
+<li>rewrites HTTPS clone URLs for that prefix to include the token</li>
+</ul>
+<p>If either input is missing, private dependency setup is skipped.</p>
+<p><code>private-module-prefix</code> defaults to <code>github.com/Arm-Debug</code>, so providing only <code>token</code> uses that prefix automatically.</p>
+<p>For GitHub-hosted repositories, the rewritten URL uses the <code>x-access-token</code> HTTPS form documented by GitHub:</p>
+<ul>
+<li><code>https://x-access-token:&lt;token&gt;@github.com/owner-or-org</code></li>
+</ul>
+<p>References:</p>
+<ul>
+<li><a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github">GitHub: About authentication to GitHub</a></li>
+<li><a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/automatic-token-authentication">GitHub: Use GITHUB_TOKEN for authentication in workflows</a></li>
+</ul></main>
+</body>
+</html>
