@@ -14,6 +14,17 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.13.0 (2026-11-27)
+
+## Features
+
+- Fix Dependabot auto-merge to use a valid gh CLI merge mode and add configurable commit author inputs for action commits. (#202611271230)
+
+## Misc
+
+- #202611271200
+
+
 # 1.12.0 (2026-11-26)
 
 ## Features
