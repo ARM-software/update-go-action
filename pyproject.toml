@@ -36,10 +36,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Arm-Debug/update-go-action"
-Repository = "https://github.com/Arm-Debug/update-go-action"
-Issues = "https://github.com/Arm-Debug/update-go-action/issues"
-Changelog = "https://github.com/Arm-Debug/update-go-action/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/ARM-software/update-go-action"
+Repository = "https://github.com/ARM-software/update-go-action"
+Issues = "https://github.com/ARM-software/update-go-action/issues"
+Changelog = "https://github.com/ARM-software/update-go-action/blob/main/CHANGELOG.md"
 
 [AutoVersionConfig]
 CONFIG_NAME = "JAVA"
