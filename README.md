@@ -47,6 +47,8 @@ jobs:
           rules: ""
           base-dir: .
           no-commit: false
+          commit-user-name: monty-bot
+          commit-user-email: monty-bot@arm.com
 ```
 
 Pin to a released tag or commit SHA in production workflows.
@@ -71,6 +73,8 @@ If your repository depends on private Go modules, also provide a token and the s
 | `rules` | No | `""` | Path to a custom rules file. If empty, the action uses the repository `rules.json` bundled with the action. |
 | `base-dir` | No | `.` | Base directory to run the action from. |
 | `no-commit` | No | `false` | If `true`, the action updates files but does not commit them. This is mainly useful for tests. |
+| `commit-user-name` | No | `monty-bot` | Git author name to use for the auto-generated commit. |
+| `commit-user-email` | No | `monty-bot@arm.com` | Git author email to use for the auto-generated commit. |
 | `private-module-prefix` | No | `github.com/Arm-Debug` | Shared prefix for private Go dependencies, for example `github.com/your-org`. When set together with `token`, the action uses this value for `GOPRIVATE` and for HTTPS clone URL rewriting. |
 | `token` | No | N/A | Optional token for private Go dependencies. The action uses it together with `private-module-prefix`, which defaults to `github.com/Arm-Debug`, so `go mod tidy` and `go work sync` can fetch private modules under that prefix. |
 

@@ -20,6 +20,12 @@ inputs:
   no-commit:
     description: 'Variable for not committing changes. This is used for running tests only. DO NOT USE!!!'
     default: 'false'
+  commit-user-name:
+    description: 'Git author name to use for the auto-generated commit.'
+    default: 'monty-bot'
+  commit-user-email:
+    description: 'Git author email to use for the auto-generated commit.'
+    default: 'monty-bot@arm.com'
   private-module-prefix:
     description: 'Prefix for private Go dependencies, for example github.com/Arm-Debug. Used with token to set GOPRIVATE and rewrite HTTPS clone URLs for that prefix.'
     default: 'github.com/Arm-Debug'
@@ -174,5 +180,5 @@ runs:
       with:
         commit_message: ':sparkles: Automatic changes -> ${{ inputs.message }}'
         file_pattern: ${{ steps.replacements.outputs.changes }}
-        commit_user_name: monty-bot
-        commit_user_email: monty-bot@arm.com
+        commit_user_name: ${{ inputs.commit-user-name }}
+        commit_user_email: ${{ inputs.commit-user-email }}
