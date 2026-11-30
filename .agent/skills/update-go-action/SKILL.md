@@ -35,7 +35,8 @@ jobs:
 ## Important inputs
 
 - `dockerfile`: required; path to the Dockerfile that contains the Go image tag
-- `rules`: optional; path to a custom JSON rules file
+- `branch`: deprecated and ignored; use `actions/checkout` with `ref` to select the branch
+- `rules`: optional; path to a custom JSON rules file that replaces the bundled rules. Copy any built-in rules you want to retain from `rules.json` into the custom file.
 - `base-dir`: optional; base directory for searches and replacements
 - `no-commit`: optional; update files without creating the auto-generated commit
 - `token` and `private-module-prefix`: optional; enable private module access for `go mod tidy` and `go work sync`

@@ -72,6 +72,8 @@ If any files changed and `no-commit` is not `true`, the action commits the updat
 
 If `no-commit: true` is set, the action still performs the updates but leaves the changes uncommitted.
 
+The action operates on the branch checked out by `actions/checkout`. Select a target branch with its `ref` input. The action's `branch` input is deprecated and ignored, but remains accepted for v1 compatibility.
+
 ## Private dependencies
 
 If `go mod tidy` or `go work sync` needs access to private Go modules, provide:

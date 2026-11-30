@@ -6,7 +6,7 @@ inputs:
     description: 'Dockerfile to fetch go version from'
     required: true
   branch:
-    description: 'Branch to run on'
+    description: 'Deprecated and ignored. Select the target branch with actions/checkout ref instead; retained for v1 compatibility.'
     default: ${{ github.ref_name }}
   message:
     description: 'Commit message (make sure to surround with "")'

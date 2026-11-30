@@ -150,7 +150,7 @@ Example:
 
 ## Custom rules
 
-To use your own rule set, pass the `rules` input and point it at a JSON file in the target repository.
+To use your own rule set, pass the `rules` input and point it at a JSON file in the target repository. This **replaces** the bundled `rules.json`; rules are not merged. To keep built-in behaviour (such as recursive updates to `go.mod` and `go.work`), copy the entries you need from [`rules.json`](../rules.json) into the custom file before adding your own rules.
 
 ```yaml
 with:

@@ -99,7 +99,7 @@ jobs:
               name = step.get("name", f"step-{index}")
               safe_name = "".join(ch.lower() if ch.isalnum() else "-" for ch in name).strip("-") or f"step-{index}"
               path = output_dir / f"{index:02d}-{safe_name}.sh"
-              sanitized_run = "#!/usr/bin/env bash\n" + run.replace("${{", "__GITHUB_EXPR_OPEN__").replace("}}", "__GITHUB_EXPR_CLOSE__")
+              sanitized_run = "#!/usr/bin/env bash\n" + run.replace("$" + "{{", "__GITHUB_EXPR_OPEN__").replace("}}", "__GITHUB_EXPR_CLOSE__")
               path.write_text(sanitized_run, encoding="utf-8")
               shell_count += 1
 
@@ -169,7 +169,7 @@ jobs:
 
       - name: Execute action
         id: test-action
-        uses: $/
+        uses: ./
         with:
           dockerfile: testing/Dockerfile
           no-commit: true

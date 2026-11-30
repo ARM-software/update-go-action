@@ -22,7 +22,7 @@ jobs:
         with:
           go-version: ${{ env.go_version }}
       - name: Test gomod
-        uses: $/
+        uses: ./
         with:
           dockerfile: ../Dockerfile
           base-dir: testing/test_gomod
@@ -44,7 +44,7 @@ jobs:
           fi
       - run: git stash # reset repo
       - name: Test readme
-        uses: $/
+        uses: ./
         with:
           dockerfile: ../Dockerfile
           base-dir: testing/test_readme
@@ -65,7 +65,7 @@ jobs:
           fi
       - run: git stash # reset repo
       - name: Test circleci
-        uses: $/
+        uses: ./
         with:
           dockerfile: ../Dockerfile
           base-dir: testing/test_circleci
@@ -86,7 +86,7 @@ jobs:
           fi
       - run: git stash # reset repo
       - name: Test gomod multiple
-        uses: $/
+        uses: ./
         with:
           dockerfile: ../Dockerfile
           base-dir: testing/test_gomod_multiple
@@ -110,7 +110,7 @@ jobs:
           fi
       - run: git stash # reset repo
       - name: Test github actions
-        uses: $/
+        uses: ./
         with:
           dockerfile: ../Dockerfile
           base-dir: testing/test_gh_action
@@ -131,7 +131,7 @@ jobs:
           fi
       - run: git stash # reset repo
       - name: Test goreleaser dockerfile
-        uses: $/
+        uses: ./
         with:
           dockerfile: ../Dockerfile.goreleaser
           base-dir: testing/test_goreleaser_dockerfile
@@ -152,7 +152,7 @@ jobs:
           fi
       - run: git stash # reset repo
       - name: Test release yaml rule
-        uses: $/
+        uses: ./
         with:
           dockerfile: ../Dockerfile
           base-dir: testing/test_release
