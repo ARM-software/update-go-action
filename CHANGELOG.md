@@ -14,6 +14,13 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.13.2 (2026-11-30)
+
+## Bugfixes
+
+- Fall back to the workflow GitHub token in CI and Dependabot automation when ARM_SOFTWARE_TOKEN is not configured. (#202611301445)
+
+
 # 1.13.1 (2026-11-27)
 
 ## Bugfixes

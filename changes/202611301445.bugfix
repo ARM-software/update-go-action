@@ -1,1 +1,0 @@
-Fall back to the workflow GitHub token in CI and Dependabot automation when ARM_SOFTWARE_TOKEN is not configured.
