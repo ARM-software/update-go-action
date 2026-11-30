@@ -1,6 +1,6 @@
 # action.yaml
-name: 'Update go action'
-description: 'Update the golang version of a go project'
+name: 'Update Go Action'
+description: 'Update Go version references across a repository from a Dockerfile image tag'
 inputs:
   dockerfile:
     description: 'Dockerfile to fetch go version from'
@@ -18,14 +18,14 @@ inputs:
     description: 'Base directory to run in relative to directory root'
     default: .
   no-commit:
-    description: 'Variable for not committing changes. This is used for running tests only. DO NOT USE!!!'
+    description: 'If true, update files without creating an auto-generated commit.'
     default: 'false'
   commit-user-name:
     description: 'Git author name to use for the auto-generated commit.'
-    default: 'monty-bot'
+    default: 'github-actions[bot]'
   commit-user-email:
     description: 'Git author email to use for the auto-generated commit.'
-    default: 'monty-bot@arm.com'
+    default: '41898282+github-actions[bot]@users.noreply.github.com'
   private-module-prefix:
     description: 'Prefix for private Go dependencies, for example github.com/Arm-Debug. Used with token to set GOPRIVATE and rewrite HTTPS clone URLs for that prefix.'
     default: 'github.com/Arm-Debug'
