@@ -99,7 +99,7 @@ jobs:
               name = step.get("name", f"step-{index}")
               safe_name = "".join(ch.lower() if ch.isalnum() else "-" for ch in name).strip("-") or f"step-{index}"
               path = output_dir / f"{index:02d}-{safe_name}.sh"
-              sanitized_run = "#!/usr/bin/env bash\n" + run.replace("${{", "__GITHUB_EXPR_OPEN__").replace("}}", "__GITHUB_EXPR_CLOSE__")
+              sanitized_run = "#!/usr/bin/env bash\n" + run.replace("$" + "{{", "__GITHUB_EXPR_OPEN__").replace("}}", "__GITHUB_EXPR_CLOSE__")
               path.write_text(sanitized_run, encoding="utf-8")
               shell_count += 1
 
@@ -108,7 +108,7 @@ jobs:
           PY
 
       - name: Run ShellCheck on composite action shell
-        uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # v2.0.0
+        uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # 2.0.0
         with:
           version: v0.11.0
           scandir: ./.tmp/composite-action-shellcheck
@@ -125,7 +125,7 @@ jobs:
           persist-credentials: false
 
       - name: Run ShellCheck
-        uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # v2.0.0
+        uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38 # 2.0.0
         with:
           version: v0.11.0
 
@@ -169,7 +169,7 @@ jobs:
 
       - name: Execute action
         id: test-action
-        uses: $/
+        uses: ./ # zizmor: ignore[self-repository] actionlint v1.7.12 does not support $/ syntax
         with:
           dockerfile: testing/Dockerfile
           no-commit: true

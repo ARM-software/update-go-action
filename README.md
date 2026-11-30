@@ -40,7 +40,7 @@ By default, the action searches recursively for both `go.mod` and `go.work`, upd
 - `go mod tidy` once per changed module directory
 - `go work sync` once per changed workspace directory
 
-If your repository stores the Go version in additional files, pass a custom `rules` file.
+If your repository stores the Go version in additional files, pass a custom `rules` file. Supplying `rules` replaces the bundled rule set; copy the rules you want to retain from [`rules.json`](./rules.json) into your custom file before adding new ones.
 
 ## How it works
 
@@ -63,7 +63,6 @@ jobs:
       - uses: ARM-software/update-go-action@v1
         with:
           dockerfile: Dockerfile
-          branch: ${{ github.ref_name }}
           message: update go version in files
           rules: ""
           base-dir: .
@@ -73,6 +72,27 @@ jobs:
 ```
 
 Pin to a released tag or commit SHA in production workflows.
+
+To update and commit changes on a specific branch, check out that branch first and allow the workflow to write repository contents:
+
+```yaml
+permissions:
+  contents: write
+
+jobs:
+  update-go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: my-branch
+
+      - uses: ARM-software/update-go-action@v1
+        with:
+          dockerfile: Dockerfile
+```
+
+The action operates on the checked-out branch. Its `branch` input is deprecated and has no effect; it remains accepted for compatibility with existing v1 workflows. Use `actions/checkout`'s `ref` input instead.
 
 The built-in rules are often enough for single-module, multi-module, and `go.work` repositories. A minimal setup looks like this:
 
@@ -88,7 +108,7 @@ jobs:
           dockerfile: Dockerfile
 ```
 
-If your repository needs extra replacements, keep the default recursive `go.mod` and `go.work` behaviour and add a custom rules file for the additional files.
+If your repository needs extra replacements, copy the recursive `go.mod` and `go.work` rules from the bundled [`rules.json`](./rules.json) into your custom rules file, then add rules for the additional files. The action uses *only* the custom file when `rules` is set.
 
 If your repository depends on private Go modules, also provide a token and the shared private module prefix:
 
@@ -105,9 +125,9 @@ If your repository depends on private Go modules, also provide a token and the s
 | Input | Required | Default | Description |
 | --- | --- | --- | --- |
 | `dockerfile` | Yes | N/A | Dockerfile to read the Go version from. |
-| `branch` | No | `${{ github.ref_name }}` | Branch the action should run against. |
+| `branch` | No | `${{ github.ref_name }}` | Deprecated and ignored. Use `actions/checkout`'s `ref` input to select the branch; retained for v1 compatibility. |
 | `message` | No | `👷 Golang version updates [ci skip]` | Commit message suffix. The action prefixes it with `:sparkles: Automatic changes -> `. |
-| `rules` | No | `""` | Path to a custom rules file. If empty, the action uses the repository `rules.json` bundled with the action. |
+| `rules` | No | `""` | Path to a custom rules file. If empty, the action uses its bundled `rules.json`; a custom file replaces, rather than extends, those rules. |
 | `base-dir` | No | `.` | Base directory to run the action from. |
 | `no-commit` | No | `false` | If `true`, the action updates files but does not create an auto-generated commit. |
 | `commit-user-name` | No | `github-actions[bot]` | Git author name to use for the auto-generated commit. |
@@ -117,7 +137,7 @@ If your repository depends on private Go modules, also provide a token and the s
 
 ## Custom rules for additional files
 
-The built-in rules focus on common repository files. If you also need to update custom workflow files, docs, badges, or scripts, add your own rules file and pass it through the `rules` input.
+The built-in rules focus on common repository files. If you also need to update custom workflow files, docs, badges, or scripts, create a JSON rules file and pass it through the `rules` input. This **overrides the entire built-in rule set**: copy the entries you still need from [`rules.json`](./rules.json), including the recursive `go.mod` and `go.work` rules if you want to retain module and workspace updates, then append your new rules.
 
 Example:
 

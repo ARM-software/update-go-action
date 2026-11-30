@@ -6,7 +6,7 @@ inputs:
     description: 'Dockerfile to fetch go version from'
     required: true
   branch:
-    description: 'Branch to run on'
+    description: 'Deprecated and ignored. Select the target branch with actions/checkout ref instead; retained for v1 compatibility.'
     default: ${{ github.ref_name }}
   message:
     description: 'Commit message (make sure to surround with "")'
@@ -124,7 +124,10 @@ runs:
             continue
           fi
 
-          mapfile -t files < <(find "$directory" "${find_args[@]}" -name "$file")
+          files=()
+          while IFS= read -r found_file; do
+            files+=("$found_file")
+          done < <(find "$directory" "${find_args[@]}" -name "$file")
           if (( ${#files[@]} == 0 )); then
             continue
           fi
