@@ -14,6 +14,18 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.14.1 (2026-11-30)
+
+## Bugfixes
+
+- Fix local action references, workflow expression parsing, and ShellCheck tag comments so CI checks can run. (#202611301550)
+- Support the default macOS Bash in the action and local test harness when discovering files to update. (#202611301602)
+
+## Deprecations and Removals
+
+- Deprecate the ignored branch input in favor of selecting the target branch with actions/checkout ref. (#202611301559)
+
+
 # 1.14.0 (2026-11-30)
 
 ## Features

@@ -1,1 +1,0 @@
-Deprecate the ignored branch input in favor of selecting the target branch with actions/checkout ref.

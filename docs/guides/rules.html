@@ -163,7 +163,7 @@ SPDX-License-Identifier: Apache-2.0
 }
 </code></pre>
 <h2>Custom rules</h2>
-<p>To use your own rule set, pass the <code>rules</code> input and point it at a JSON file in the target repository.</p>
+<p>To use your own rule set, pass the <code>rules</code> input and point it at a JSON file in the target repository. This <strong>replaces</strong> the bundled <code>rules.json</code>; rules are not merged. To keep built-in behaviour (such as recursive updates to <code>go.mod</code> and <code>go.work</code>), copy the entries you need from <a href="../rules.json"><code>rules.json</code></a> into the custom file before adding your own rules.</p>
 <pre><code class="language-yaml">with:
   dockerfile: Dockerfile
   rules: .github/update-go-rules.json

@@ -79,6 +79,7 @@ SPDX-License-Identifier: Apache-2.0
 <h2>Commit behaviour</h2>
 <p>If any files changed and <code>no-commit</code> is not <code>true</code>, the action commits the updated files automatically.</p>
 <p>If <code>no-commit: true</code> is set, the action still performs the updates but leaves the changes uncommitted.</p>
+<p>The action operates on the branch checked out by <code>actions/checkout</code>. Select a target branch with its <code>ref</code> input. The action's <code>branch</code> input is deprecated and ignored, but remains accepted for v1 compatibility.</p>
 <h2>Private dependencies</h2>
 <p>If <code>go mod tidy</code> or <code>go work sync</code> needs access to private Go modules, provide:</p>
 <ul>
