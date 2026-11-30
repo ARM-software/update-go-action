@@ -169,7 +169,7 @@ jobs:
 
       - name: Execute action
         id: test-action
-        uses: ./
+        uses: ./ # zizmor: ignore[self-repository] actionlint v1.7.12 does not support $/ syntax
         with:
           dockerfile: testing/Dockerfile
           no-commit: true

@@ -124,7 +124,10 @@ runs:
             continue
           fi
 
-          mapfile -t files < <(find "$directory" "${find_args[@]}" -name "$file")
+          files=()
+          while IFS= read -r found_file; do
+            files+=("$found_file")
+          done < <(find "$directory" "${find_args[@]}" -name "$file")
           if (( ${#files[@]} == 0 )); then
             continue
           fi
