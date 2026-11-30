@@ -9,6 +9,12 @@ SPDX-License-Identifier: Apache-2.0
 
 `update-go-action` is a composite GitHub Action that updates Go version references across common repository files such as `README.md`, CI workflows, `go.mod`, and `go.work`.
 
+It supports repositories with:
+
+- a single Go module
+- multiple `go.mod` files in subdirectories
+- a `go.work` workspace with multiple modules
+
 Replacement behaviour is driven by `rules.json`. When a rule sets `go_mod_tidy: true`, the action runs `go mod tidy` for matched `go.mod` files and `go work sync` for matched `go.work` files after replacements complete.
 
 The action is meant to propagate a Go version change after a repository's source Docker image has already been updated.
@@ -20,6 +26,21 @@ The action is meant to propagate a Go version change after a repository's source
 - Replaces matching version strings in files described by the configured rules.
 - Optionally runs `go mod tidy` or `go work sync` for matched Go module and workspace files.
 - Commits the resulting changes with `stefanzweifel/git-auto-commit-action` unless `no-commit: true` is set.
+
+## Supported repository layouts
+
+The built-in `rules.json` already covers these common layouts:
+
+- Single-module repositories with a root `go.mod`
+- Multi-module repositories with several `go.mod` files under the configured `base-dir`
+- Workspace-based repositories with one or more `go.work` files under the configured `base-dir`
+
+By default, the action searches recursively for both `go.mod` and `go.work`, updates their `go` directives to `GO_SHORT_VERSION`, then runs:
+
+- `go mod tidy` once per changed module directory
+- `go work sync` once per changed workspace directory
+
+If your repository stores the Go version in additional files, pass a custom `rules` file.
 
 ## How it works
 
@@ -47,11 +68,27 @@ jobs:
           rules: ""
           base-dir: .
           no-commit: false
-          commit-user-name: monty-bot
-          commit-user-email: monty-bot@arm.com
+          commit-user-name: github-actions[bot]
+          commit-user-email: 41898282+github-actions[bot]@users.noreply.github.com
 ```
 
 Pin to a released tag or commit SHA in production workflows.
+
+The built-in rules are often enough for single-module, multi-module, and `go.work` repositories. A minimal setup looks like this:
+
+```yaml
+jobs:
+  update-go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ARM-software/update-go-action@v1
+        with:
+          dockerfile: Dockerfile
+```
+
+If your repository needs extra replacements, keep the default recursive `go.mod` and `go.work` behaviour and add a custom rules file for the additional files.
 
 If your repository depends on private Go modules, also provide a token and the shared private module prefix:
 
@@ -72,11 +109,26 @@ If your repository depends on private Go modules, also provide a token and the s
 | `message` | No | `👷 Golang version updates [ci skip]` | Commit message suffix. The action prefixes it with `:sparkles: Automatic changes -> `. |
 | `rules` | No | `""` | Path to a custom rules file. If empty, the action uses the repository `rules.json` bundled with the action. |
 | `base-dir` | No | `.` | Base directory to run the action from. |
-| `no-commit` | No | `false` | If `true`, the action updates files but does not commit them. This is mainly useful for tests. |
-| `commit-user-name` | No | `monty-bot` | Git author name to use for the auto-generated commit. |
-| `commit-user-email` | No | `monty-bot@arm.com` | Git author email to use for the auto-generated commit. |
+| `no-commit` | No | `false` | If `true`, the action updates files but does not create an auto-generated commit. |
+| `commit-user-name` | No | `github-actions[bot]` | Git author name to use for the auto-generated commit. |
+| `commit-user-email` | No | `41898282+github-actions[bot]@users.noreply.github.com` | Git author email to use for the auto-generated commit. |
 | `private-module-prefix` | No | `github.com/Arm-Debug` | Shared prefix for private Go dependencies, for example `github.com/your-org`. When set together with `token`, the action uses this value for `GOPRIVATE` and for HTTPS clone URL rewriting. |
 | `token` | No | N/A | Optional token for private Go dependencies. The action uses it together with `private-module-prefix`, which defaults to `github.com/Arm-Debug`, so `go mod tidy` and `go work sync` can fetch private modules under that prefix. |
+
+## Custom rules for additional files
+
+The built-in rules focus on common repository files. If you also need to update custom workflow files, docs, badges, or scripts, add your own rules file and pass it through the `rules` input.
+
+Example:
+
+```yaml
+      - uses: ARM-software/update-go-action@v1
+        with:
+          dockerfile: Dockerfile
+          rules: .github/update-go-rules.json
+```
+
+For the full format, see [Rules reference](./guides/rules.md).
 
 ## Private dependencies
 
