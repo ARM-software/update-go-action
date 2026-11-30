@@ -14,6 +14,21 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.14.0 (2026-11-30)
+
+## Features
+
+- Use the GitHub Actions bot as the default author for generated commits and clarify the action input descriptions. (#202611301621)
+
+## Improved Documentation
+
+- Document single-module, multi-module, and go.work usage with minimal and custom-rules examples. (#202611301620)
+
+## Misc
+
+- #202611301622
+
+
 # 1.13.2 (2026-11-30)
 
 ## Bugfixes
