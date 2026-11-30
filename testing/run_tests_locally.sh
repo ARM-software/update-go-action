@@ -89,7 +89,10 @@ run_action() {
       continue
     fi
 
-    mapfile -t FILES < <(find "$DIRECTORY" "${FIND_ARGS[@]}" -name "$FILE")
+    FILES=()
+    while IFS= read -r found_file; do
+      FILES+=("$found_file")
+    done < <(find "$DIRECTORY" "${FIND_ARGS[@]}" -name "$FILE")
     if (( ${#FILES[@]} == 0 )); then
       continue
     fi
