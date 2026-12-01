@@ -119,6 +119,8 @@ jobs:
         run: |
           echo "Test: github actions"
           expected="-go_version: \"1.14.6\"
+          +go_version: \"1.18.7\"
+          -go_version: \"1.14.6\"
           +go_version: \"1.18.7\""
           actual=$(git diff -U0 testing | grep '^[+-]' | grep -Ev '^(--- a/|\+\+\+ b/)')
           if ! [[ "$actual" == "$expected" ]] ; then

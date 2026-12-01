@@ -1,0 +1,1 @@
+Fix the default workflow rules so Go version updates apply to any `.github/workflows/*.yml` file using `go_version`.
