@@ -14,6 +14,13 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.15.0 (2026-12-01)
+
+## Features
+
+- Add a `fail-on-error` input so workflows can choose whether auto-generated commit or push failures stop the run. (#202612011255)
+
+
 # 1.14.2 (2026-12-01)
 
 ## Bugfixes

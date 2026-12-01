@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!--
+-- Copyright (C) 2020-2026 Arm Limited or its affiliates and Contributors. All rights reserved.
+-- SPDX-License-Identifier: Apache-2.0
+  -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://ARM-software.github.io/update-go-action/guides/README.html</loc>
+  </url>
+  <url>
+    <loc>https://ARM-software.github.io/update-go-action/guides/how-it-works.html</loc>
+  </url>
+  <url>
+    <loc>https://ARM-software.github.io/update-go-action/guides/index.html</loc>
+  </url>
+  <url>
+    <loc>https://ARM-software.github.io/update-go-action/guides/rules.html</loc>
+  </url>
+  <url>
+    <loc>https://ARM-software.github.io/update-go-action/</loc>
+  </url>
+</urlset>

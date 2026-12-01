@@ -1,0 +1,11 @@
+# Update Go Action
+
+> Documentation for Update Go Action.
+
+## Documentation
+
+- [Overview](https://ARM-software.github.io/update-go-action/)
+- [Guides](https://ARM-software.github.io/update-go-action/guides/index.html)
+- [Guides](https://ARM-software.github.io/update-go-action/guides/README.html)
+- [How the action works](https://ARM-software.github.io/update-go-action/guides/how-it-works.html)
+- [Rules reference](https://ARM-software.github.io/update-go-action/guides/rules.html)
