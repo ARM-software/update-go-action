@@ -26,6 +26,7 @@ The action is meant to propagate a Go version change after a repository's source
 - Replaces matching version strings in files described by the configured rules.
 - Optionally runs `go mod tidy` or `go work sync` for matched Go module and workspace files.
 - Commits the resulting changes with `stefanzweifel/git-auto-commit-action` unless `no-commit: true` is set.
+- Can either fail or continue when the auto-generated commit or push fails.
 
 ## Supported repository layouts
 
@@ -67,6 +68,7 @@ jobs:
           rules: ""
           base-dir: .
           no-commit: false
+          fail-on-error: true
           commit-user-name: github-actions[bot]
           commit-user-email: 41898282+github-actions[bot]@users.noreply.github.com
 ```
@@ -130,6 +132,7 @@ If your repository depends on private Go modules, also provide a token and the s
 | `rules` | No | `""` | Path to a custom rules file. If empty, the action uses its bundled `rules.json`; a custom file replaces, rather than extends, those rules. |
 | `base-dir` | No | `.` | Base directory to run the action from. |
 | `no-commit` | No | `false` | If `true`, the action updates files but does not create an auto-generated commit. |
+| `fail-on-error` | No | `true` | If `true`, fail the workflow when the auto-generated commit or push fails. If `false`, continue the workflow. |
 | `commit-user-name` | No | `github-actions[bot]` | Git author name to use for the auto-generated commit. |
 | `commit-user-email` | No | `41898282+github-actions[bot]@users.noreply.github.com` | Git author email to use for the auto-generated commit. |
 | `private-module-prefix` | No | `github.com/Arm-Debug` | Shared prefix for private Go dependencies, for example `github.com/your-org`. When set together with `token`, the action uses this value for `GOPRIVATE` and for HTTPS clone URL rewriting. |
