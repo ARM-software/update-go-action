@@ -74,6 +74,8 @@ If `no-commit: true` is set, the action still performs the updates but leaves th
 
 The action operates on the branch checked out by `actions/checkout`. Select a target branch with its `ref` input. The action's `branch` input is deprecated and ignored, but remains accepted for v1 compatibility.
 
+If the action updates files under `.github/workflows/`, the token used by `actions/checkout` to push the auto-generated commit must be allowed to modify workflow files too. For GitHub personal access tokens, that requires the `workflow` scope.
+
 ## Private dependencies
 
 If `go mod tidy` or `go work sync` needs access to private Go modules, provide:

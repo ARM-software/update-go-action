@@ -124,6 +124,8 @@ The built-in `rules.json` updates:
 - `README.md`
 - `.circleci/config.yml`
 
+If you keep the built-in workflow-file rule, ensure the checkout token used to push the auto-generated commit can update workflow files. For GitHub personal access tokens, that means the token needs the `workflow` scope.
+
 ## Placeholder behaviour
 
 Use `GO_FULL_VERSION` when the target file should contain the full version from the Docker image tag.

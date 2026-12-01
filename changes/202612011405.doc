@@ -1,0 +1,1 @@
+Document that the checkout token used to push automated changes must be allowed to modify workflow files when update-go-action updates files under `.github/workflows/`.
