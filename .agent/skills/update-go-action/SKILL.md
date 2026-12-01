@@ -40,6 +40,7 @@ jobs:
 - `base-dir`: optional; base directory for searches and replacements
 - `no-commit`: optional; update files without creating the auto-generated commit
 - `token` and `private-module-prefix`: optional; enable private module access for `go mod tidy` and `go work sync`
+- if the action updates files under `.github/workflows/`, the checkout token used to push the auto-generated commit must also be allowed to modify workflow files; for GitHub personal access tokens, that requires the `workflow` scope
 
 ## Behaviour summary
 
