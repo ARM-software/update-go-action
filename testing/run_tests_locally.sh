@@ -196,7 +196,7 @@ check_diff "gomod multiple" $'-go 1.16\n+go 1.18\n-go 1.15\n+go 1.18'
 git stash
 
 run_action "../Dockerfile" "testing/test_gh_action" "true"
-check_diff "github actions" $'-go_version: "1.14.6"\n+go_version: "1.18.7"'
+check_diff "github actions" $'-go_version: "1.14.6"\n+go_version: "1.18.7"\n-go_version: "1.14.6"\n+go_version: "1.18.7"'
 
 git stash
 

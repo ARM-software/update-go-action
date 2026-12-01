@@ -109,7 +109,7 @@ This updates all matching `go.mod` files and then runs `go mod tidy` once per ch
 ## Tips
 
 - Keep `find` patterns narrow enough that they only match the intended Go version line.
-- Prefer adding a new rule over broadening an unrelated existing rule.
+- Prefer a filename pattern when several files in the same directory share the same version format.
 - Use `GO_FULL_VERSION` for image tags and tool versions.
 - Use `GO_SHORT_VERSION` for `go.mod` and `go.work` language versions.
 - If a new file type should be updated in tests, add a fixture under `testing/` and extend `testing/run_tests_locally.sh`.
@@ -120,7 +120,7 @@ The built-in `rules.json` updates:
 
 - `go.mod`
 - `go.work`
-- selected GitHub workflow files under `.github/workflows/`
+- GitHub workflow files under `.github/workflows/` that contain `go_version: "..."`
 - `README.md`
 - `.circleci/config.yml`
 
@@ -158,4 +158,4 @@ with:
   rules: .github/update-go-rules.json
 ```
 
-This is useful when your repository stores the Go version in additional files beyond the defaults covered by the built-in `rules.json`.
+This is useful when your repository stores the Go version in additional files beyond the defaults covered by the built-in `rules.json`. The built-in workflow rule already covers `.github/workflows/*.yml` files that store the version as `go_version: "..."`.

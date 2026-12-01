@@ -8,49 +8,7 @@
         "replace": "go GO_SHORT_VERSION"
     },
     {
-        "file": "ci.yml",
-        "directory": ".github/workflows/",
-        "find": "go_version: \\\"[0-9.]*\\\"$",
-        "replace": "go_version: \\\"GO_FULL_VERSION\\\""
-    },
-    {
-        "file": ".self_ci.yml",
-        "directory": ".github/workflows/",
-        "find": "go_version: \\\"[0-9.]*\\\"$",
-        "replace": "go_version: \\\"GO_FULL_VERSION\\\""
-    },
-    {
-        "file": "ci-prod.yml",
-        "directory": ".github/workflows/",
-        "find": "go_version: \\\"[0-9.]*\\\"$",
-        "replace": "go_version: \\\"GO_FULL_VERSION\\\""
-    },
-    {
-        "file": "ci-qa.yml",
-        "directory": ".github/workflows/",
-        "find": "go_version: \\\"[0-9.]*\\\"$",
-        "replace": "go_version: \\\"GO_FULL_VERSION\\\""
-    },
-    {
-        "file": "ci-pull-requests.yml",
-        "directory": ".github/workflows/",
-        "find": "go_version: \\\"[0-9.]*\\\"$",
-        "replace": "go_version: \\\"GO_FULL_VERSION\\\""
-    },
-    {
-        "file": "update-client.yml",
-        "directory": ".github/workflows/",
-        "find": "go_version: \\\"[0-9.]*\\\"$",
-        "replace": "go_version: \\\"GO_FULL_VERSION\\\""
-    },
-    {
-        "file": "build-and-test.yml",
-        "directory": ".github/workflows/",
-        "find": "go_version: \\\"[0-9.]*\\\"$",
-        "replace": "go_version: \\\"GO_FULL_VERSION\\\""
-    },
-    {
-        "file": "release.yml",
+        "file": "*.yml",
         "directory": ".github/workflows/",
         "find": "go_version: \\\"[0-9.]*\\\"$",
         "replace": "go_version: \\\"GO_FULL_VERSION\\\""
