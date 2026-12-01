@@ -14,6 +14,13 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.14.2 (2026-12-01)
+
+## Bugfixes
+
+- Fix the default workflow rules so Go version updates apply to any `.github/workflows/*.yml` file using `go_version`. (#202612011000)
+
+
 # 1.14.1 (2026-11-30)
 
 ## Bugfixes

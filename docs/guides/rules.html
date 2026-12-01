@@ -133,7 +133,7 @@ SPDX-License-Identifier: Apache-2.0
 <h2>Tips</h2>
 <ul>
 <li>Keep <code>find</code> patterns narrow enough that they only match the intended Go version line.</li>
-<li>Prefer adding a new rule over broadening an unrelated existing rule.</li>
+<li>Prefer a filename pattern when several files in the same directory share the same version format.</li>
 <li>Use <code>GO_FULL_VERSION</code> for image tags and tool versions.</li>
 <li>Use <code>GO_SHORT_VERSION</code> for <code>go.mod</code> and <code>go.work</code> language versions.</li>
 <li>If a new file type should be updated in tests, add a fixture under <code>testing/</code> and extend <code>testing/run_tests_locally.sh</code>.</li>
@@ -143,7 +143,7 @@ SPDX-License-Identifier: Apache-2.0
 <ul>
 <li><code>go.mod</code></li>
 <li><code>go.work</code></li>
-<li>selected GitHub workflow files under <code>.github/workflows/</code></li>
+<li>GitHub workflow files under <code>.github/workflows/</code> that contain <code>go_version: "..."</code></li>
 <li><code>README.md</code></li>
 <li><code>.circleci/config.yml</code></li>
 </ul>
@@ -168,6 +168,6 @@ SPDX-License-Identifier: Apache-2.0
   dockerfile: Dockerfile
   rules: .github/update-go-rules.json
 </code></pre>
-<p>This is useful when your repository stores the Go version in additional files beyond the defaults covered by the built-in <code>rules.json</code>.</p></main>
+<p>This is useful when your repository stores the Go version in additional files beyond the defaults covered by the built-in <code>rules.json</code>. The built-in workflow rule already covers <code>.github/workflows/*.yml</code> files that store the version as <code>go_version: "..."</code>.</p></main>
 </body>
 </html>
