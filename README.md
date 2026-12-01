@@ -94,6 +94,8 @@ jobs:
           dockerfile: Dockerfile
 ```
 
+If your rules update files under `.github/workflows/`, the token used by `actions/checkout` to push changes back must also be allowed to modify workflow files. For GitHub personal access tokens, that means including the `workflow` scope.
+
 The action operates on the checked-out branch. Its `branch` input is deprecated and has no effect; it remains accepted for compatibility with existing v1 workflows. Use `actions/checkout`'s `ref` input instead.
 
 The built-in rules are often enough for single-module, multi-module, and `go.work` repositories. A minimal setup looks like this:
@@ -141,6 +143,8 @@ If your repository depends on private Go modules, also provide a token and the s
 ## Custom rules for additional files
 
 The built-in rules focus on common repository files. If you also need to update custom workflow files, docs, badges, or scripts, create a JSON rules file and pass it through the `rules` input. This **overrides the entire built-in rule set**: copy the entries you still need from [`rules.json`](./rules.json), including the recursive `go.mod` and `go.work` rules if you want to retain module and workspace updates, then append your new rules.
+
+When your rules touch files under `.github/workflows/`, make sure the checkout token used to push the auto-generated commit can update workflow files as well.
 
 Example:
 
