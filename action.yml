@@ -20,6 +20,9 @@ inputs:
   no-commit:
     description: 'If true, update files without creating an auto-generated commit.'
     default: 'false'
+  fail-on-error:
+    description: 'If true, fail the workflow when the auto-generated commit or push fails. If false, continue the workflow.'
+    default: 'true'
   commit-user-name:
     description: 'Git author name to use for the auto-generated commit.'
     default: 'github-actions[bot]'
@@ -179,6 +182,7 @@ runs:
 
     - name: Commit changes
       if: ${{ inputs.no-commit != 'true' && steps.replacements.outputs.changes }}
+      continue-on-error: ${{ inputs.fail-on-error != 'true' }}
       uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7
       with:
         commit_message: ':sparkles: Automatic changes -> ${{ inputs.message }}'
