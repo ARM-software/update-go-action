@@ -14,6 +14,21 @@ beta releases are not included in this history.
 
 [//]: # (begin_release_notes)
 
+# 1.15.1 (2026-12-22)
+
+## Bugfixes
+
+- Dependency upgrade: git-auto-commit-action-7.3.0 (#20261215072436033133997)
+
+## Improved Documentation
+
+- Document that the checkout token used to push automated changes must be allowed to modify workflow files when update-go-action updates files under `.github/workflows/`. (#202612011405)
+
+## Misc
+
+- #20261222072453733934696, #20261222103014860778889
+
+
 # 1.15.0 (2026-12-01)
 
 ## Features
